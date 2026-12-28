@@ -8,7 +8,7 @@
 | Blood: Refreshed Supply | 血祭：鲜血焕新 | 游戏名，写作《血祭：鲜血焕新》 |
 | Cryptic Passage | 隐秘通道 | 附加战役 |
 | Death Wish | 死亡之愿 | 附加战役 |
-| MARROW | 骨髓 | 附加战役，标题图保留原字标 |
+| MARROW | 骨髓 | 附加战役 |
 | Plasma Pak | 血浆扩展包 | |
 | The Way of All Flesh | 众生之路 | 第一章 |
 | Even Death May Die | 死亡亦有尽时 | 第二章，语出克苏鲁神话 |
@@ -101,9 +101,36 @@
 | Cuesta Verde Mall | 绿坡购物中心 | |
 | Sloth | 斯洛斯 / 懒惰 | 海报上是人名，血字写作“懒惰” |
 | Pickman | 皮克曼 | |
+| Kimble | 金波 | 囚服背后的名字，后背放不下“金布尔”三个字 |
 | Cask of Amontillado | 一桶阿蒙蒂亚多 | 出自爱伦·坡小说 |
 | Igor / Ichabod / Miguel | 伊戈尔 / 伊卡博德 / 米格尔 | 店名 |
 | Draven | 德雷文 | 墓碑，出自电影《乌鸦》 |
 | Boggy Creek / Mountain Pass | 沼泽溪 / 山间隘口 | 《隐秘通道》的路牌 |
 | Holy Order of Carpathia | 喀尔巴阡圣教团 | 《隐秘通道》 |
 | Phantasm at the Opera / Faust | 歌剧幽魂 / 浮士德 | 《隐秘通道》的海报 |
+
+## 招牌和标签的短译
+
+牌子小的地方用较短的说法。同一个词在菜单和提示里仍按上面各表翻译。
+
+| 原文 | 译名 | 位置 |
+|---|---|---|
+| Flares | 信号 | 信号弹箱。拾取提示写“信号弹” |
+| Shells | 散弹 | 霰弹盒。拾取提示写“霰弹” |
+| Bullets / Ammo | 子弹 / 弹药 | 弹药箱，状态栏也写“弹药” |
+| Health / Armor | 生命 / 护甲 | 状态栏 |
+| TNT | 炸药 | 炸药箱和炸药桶，桶底只写“炸” |
+| Decoy | 诱饵 | 物品牌 |
+| Caution / Toxic / Waste | 当心 / 有毒 / 废物 | 铁桶 |
+| Arrivals / Departures | 到站 / 发车 | 车站时刻牌 |
+| Adult / Child | 大人 / 小孩 | 票价牌 |
+| In Loving Memory | 永怀 | 立架花圈 |
+| Rest in Pieces | 死无全尸 | 花圈，戏仿 Rest in Peace |
+| RIP | 安息 | 墓碑 |
+| In Case of Fire | 如有火灾 | 灭火器 |
+| Manager | 经理 | 门牌 |
+| Warning! | 当心！ | 告示 |
+| News | 日报 | 报纸 |
+| Rare Books and Maps | 珍本与地图 | 皮克曼书店 |
+| Track Replacement Program | 换轨工程 | 施工牌 |
+| He's Uncontrollable! | 他无法无天！ | 乔乔海报 |
