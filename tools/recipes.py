@@ -239,7 +239,7 @@ def wreath_banner(c):
 @tile(631)
 def prison_suit(c):
     c.heal((5, 4, 32, 11), lambda p: p[..., 0] < 128, grow=1, follow='v', power=.5)
-    c.small('金布尔', 18, 8, height=8, gap=0, fill=(51, 19, 0), noise=0)
+    c.small('金波', 18, 8, height=8, gap=2, fill=(51, 19, 0), noise=0)
 
 
 @tile(633)
