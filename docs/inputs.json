@@ -1,0 +1,39 @@
+{
+  "steam_buildid": "24378648",
+  "kpf_entries": {
+    "localization/loc_english.txt": "a206e34b78b88f5d4a014226c244fc32d5f9cf8fe67bdfb198566d8d02e76f02",
+    "fonts/font_small.kfont": "b7a487c5bca9d9910c6cdd616820bc3faecb734ca7da93d8408e2d176893e4ee",
+    "fonts/font_small.png": "01f5bfdd0648f327e8e00d4397bfdc24909db39773916d3e08665795172929ea",
+    "fonts/font_big.kfont": "4a42f8b07c1288406261730c275724e459c4c4700cfc7a40debe4785dbc551c5",
+    "fonts/font_big.png": "1b0dd50e4d32e04f2fe8c87d46f88d407ce52469bbf9e304f4f885d7884ab16a",
+    "fonts/font_tiny1.kfont": "3bb37782eb21dc9860e96ea5a89b959b37b1fb620779bc6b71ce2981a269f892",
+    "fonts/font_tiny1.png": "58330784511b864134e938403fdfe900f1855cb5c80d484d9c74ceb256425c93",
+    "fonts/font_tiny2.kfont": "48ce589f613516f34db160d17c088a9ccddbcb5004bfbf831121900628987f4a",
+    "fonts/font_tiny2.png": "5c1bd808878f602bf6af74f793644ca283c73cd10c2b9ca3b21582d70372a053",
+    "fonts/RobotoMono-Bold.ttf": "44f1d7d596d51c9e0a57805d4bfa7698e74184b3f96e9f95284c84a2ee3727d7",
+    "fonts/Roboto_Condensed-Bold.ttf": "da69d6f3193e279c892451c17f7e4926aecd4aeaf7300171ddb44c70551260ca",
+    "fonts/RobotoSlab-Bold.ttf": "c689cb02115dae51f9a2836a58533425941dbe632ec868cac0ba48269a0cc496",
+    "fonts/NotoSans-ExtraCondensedMedium.ttf": "bae4b7e2ea5f7726bfd0af457b1eaab6f4d273e014fbfcfa70b3a98230797a3d",
+    "fonts/Perfect DOS VGA 437.ttf": "ab5f7798ce9d05aa09380fce2142b11690ba3216a73208954f87c6c63a035102"
+  },
+  "files": {
+    "movie/cs1.srt": "9c728e4fdc3aac30a3e2504d6793ceb2c2bb1a2d729424780e7ed7236aa4be22",
+    "movie/cs2.srt": "e6032709b07af92870d2f645f09c6a9f4196dcf733e6e2b7d544cb32f5d79759",
+    "movie/cs3.srt": "a889883428b8c396bb393bc2536679c27bc6d1a2d9c813cbf730d5b9409d9010",
+    "movie/cs4.srt": "ee82ad28d4ae885791127c2f131df2138a26a1dd2549ce34eda50b72d99840d1",
+    "movie/cs5.srt": "7c7f1197f84016883de89006307a546e7102f451a4287586381c27bee115a6de",
+    "movie/cs6.srt": "6fa660771c9e35cc1e0994ac71512606a5bb14aa719404cd02ec42163aceb688",
+    "addons/Cryptic Passage/cryptic.srt": "579be721dce101bd38d54ad3001ccbd4ee13d2b908c199562a7d854d2b73b547",
+    "addons/Death Wish/dw1a.srt": "d70cd9932c314813e47240e98e8aa7ea6433463ae6f414120e27b0b77f015a52",
+    "addons/Death Wish/dw2a.srt": "f6ee93ccc3ea65bb2c9fb1f9b02d63fe185b14661b56d41017d1fdc17271cc12",
+    "addons/Death Wish/dw3a.srt": "440574fd5ca2a5036dd2952481dacdd7c250d00ccf911c61b24cc5932f7623ad",
+    "addons/Death Wish/dw4a.srt": "9e18dc910b39b9fa095f5d77239d564aaccef4fc8473894cd640cd9ca505b54e",
+    "addons/Death Wish/dw4b.srt": "9114e587fb164162054e20f0795999f6e52982fa222f51bf9b4a2b5ecc34d7d1"
+  },
+  "fonts": {
+    "NotoSansSC-VF.ttf": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "NotoSerifSC-VF.ttf": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+    "ZCOOLQingKeHuangYou-Regular.ttf": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+    "fusion-pixel-12px-monospaced-zh_hans.ttf": "31fc0fc4c7dd0250934e9e000d0c3d64958153d0308737adaf4bae09ac493537"
+  }
+}
