@@ -24,3 +24,12 @@ TTFS = {
     # code page 437 keeps accented letters where the quotes and the ellipsis belong
     'Perfect DOS VGA 437.ttf': dict(file='NotoSansSC-VF.ttf', weight=500, scale=1.0, replace='“”‘’…'),
 }
+
+# Images. Most tiles come from the .art files; these two are replaced by a newer picture in a .kpf.
+LOGO = 'gfx/logo.png'
+KPF_TILES = {695: 'Compliance.kpf', 2201: 'BloodEX.kpf'}
+ADDONS = ['Cryptic Passage', 'Death Wish', 'MARROW']
+IMAGE_FONTS = ['LXGWMarkerGothic-Regular.ttf', 'LXGWWenKaiGB-Medium.ttf', 'LongCang-Regular.ttf',
+               'MaShanZheng-Regular.ttf', 'ZCOOLKuaiLe-Regular.ttf',
+               'ZCOOLQingKeHuangYou-Regular.ttf', 'ZCOOLXiaoWei-Regular.ttf', 'NotoSansSC-VF.ttf',
+               'NotoSerifSC-VF.ttf', 'fusion-pixel-12px-monospaced-zh_hans.ttf']

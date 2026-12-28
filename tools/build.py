@@ -1,4 +1,4 @@
-"""Build the Chinese package from an installed copy of the game. The game folder is only read."""
+"""Build the Chinese packages from an installed copy of the game. The game folder is only read."""
 import argparse
 import hashlib
 import io
@@ -12,7 +12,8 @@ from PIL import Image
 
 import catalog
 import fonts
-from settings import KFONTS, TITLE, TTFS
+import images
+from settings import ADDONS, KFONTS, KPF_TILES, TITLE, TTFS
 
 ROOT = Path(__file__).resolve().parent.parent
 LOC = 'localization/loc_english.txt'
@@ -42,12 +43,18 @@ def common_chars():
     return set(''.join(bytes(c).decode('gb2312', 'ignore') for c in codes))
 
 
-def verify(path, files, table, subtitles, chars):
+def verify_entries(path, files):
     with zipfile.ZipFile(path) as z:
         if z.testzip() or sorted(z.namelist()) != sorted(files):
-            raise SystemExit('package check failed')
+            raise SystemExit(f'{path}: package check failed')
         if any(i.compress_type != zipfile.ZIP_STORED for i in z.infolist()):
-            raise SystemExit('package has compressed entries')
+            raise SystemExit(f'{path}: compressed entries')
+        if wrong := [n for n in files if n.startswith('tiles/') and not images.check(z.read(n))]:
+            raise SystemExit(f'{path}: not an indexed image: {", ".join(wrong)}')
+
+
+def verify(path, table, subtitles, chars):
+    with zipfile.ZipFile(path) as z:
         if catalog.parse_loc(z.read(LOC).decode('utf-8')) != {k: r['target'] for k, r in table.items()}:
             raise SystemExit('translated text does not read back')
         for name, rows in subtitles.items():
@@ -70,8 +77,11 @@ def verify(path, files, table, subtitles, chars):
 def read_inputs(game, font_dir, expected):
     with zipfile.ZipFile(game / 'BloodEX.kpf') as z:
         source = {name: z.read(name) for name in expected['kpf_entries']}
-    source.update({name: (game / name).read_bytes() for name in expected['files']})
-    checks = expected['kpf_entries'] | expected['files']
+    source |= {name: (game / name).read_bytes() for name in expected['files']}
+    for number, name in KPF_TILES.items():
+        with zipfile.ZipFile(game / name) as z:
+            source[images.tile_name(number)] = z.read(images.tile_name(number))
+    checks = expected['kpf_entries'] | expected['files'] | expected['kpf_tiles']
     wrong = [n for n, data in source.items() if digest(data) != checks[n]]
     wrong += [n for n, h in expected['fonts'].items() if digest((font_dir / n).read_bytes()) != h]
     if wrong:
@@ -119,12 +129,19 @@ def main():
     files |= {name: catalog.translate_srt(source[name], rows) for name, rows in subtitles.items()}
     chars = text_chars(table, subtitles) | set(TITLE)
     files |= build_fonts(source, chars, args.fonts)
+    pictures = images.render(source, args.game, args.fonts)
+    files |= pictures.pop('')
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    target = args.out / PACKAGE
-    write_kpf(target, files)
-    verify(target, files, table, subtitles, chars)
-    print(f'{target}  {target.stat().st_size} bytes  sha256 {digest(target.read_bytes())}')
+    main_package = args.out / 'mods' / PACKAGE
+    packages = {main_package: files}
+    packages |= {args.out / 'addons' / addon / PACKAGE: pictures[addon] for addon in ADDONS if pictures[addon]}
+    for target, entries in packages.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        write_kpf(target, entries)
+        verify_entries(target, entries)
+    verify(main_package, table, subtitles, chars)
+    for target, entries in packages.items():
+        print(f'{target}  {len(entries)} files  {target.stat().st_size} bytes  sha256 {digest(target.read_bytes())}')
 
 
 if __name__ == '__main__':

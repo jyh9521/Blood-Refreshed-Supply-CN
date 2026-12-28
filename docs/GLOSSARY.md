@@ -88,3 +88,22 @@
 | Codex | 圣典 | 诗段标题，后接罗马数字 |
 | Checkpoint | 检查点 | |
 | E1M1 等关卡编号、HUD、OPL、SC-55、FXAA | 不译 | |
+
+## 图片里的名称
+
+| 原文 | 译名 | 说明 |
+|---|---|---|
+| Jo-Jo | 乔乔 | 嘉年华的小丑 |
+| House of Horrors | 恐怖之屋 | |
+| Miskatonic Station | 密斯卡托尼克车站 | |
+| Innsmouth Corporate Plaza | 印斯茅斯商务广场 | |
+| Morningside | 晨边 | 殡仪馆和公墓 |
+| Cuesta Verde Mall | 绿坡购物中心 | |
+| Sloth | 斯洛斯 / 懒惰 | 海报上是人名，血字写作“懒惰” |
+| Pickman | 皮克曼 | |
+| Cask of Amontillado | 一桶阿蒙蒂亚多 | 出自爱伦·坡小说 |
+| Igor / Ichabod / Miguel | 伊戈尔 / 伊卡博德 / 米格尔 | 店名 |
+| Draven | 德雷文 | 墓碑，出自电影《乌鸦》 |
+| Boggy Creek / Mountain Pass | 沼泽溪 / 山间隘口 | 《隐秘通道》的路牌 |
+| Holy Order of Carpathia | 喀尔巴阡圣教团 | 《隐秘通道》 |
+| Phantasm at the Opera / Faust | 歌剧幽魂 / 浮士德 | 《隐秘通道》的海报 |

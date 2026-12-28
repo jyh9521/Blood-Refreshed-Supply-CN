@@ -14,7 +14,8 @@
     "fonts/Roboto_Condensed-Bold.ttf": "da69d6f3193e279c892451c17f7e4926aecd4aeaf7300171ddb44c70551260ca",
     "fonts/RobotoSlab-Bold.ttf": "c689cb02115dae51f9a2836a58533425941dbe632ec868cac0ba48269a0cc496",
     "fonts/NotoSans-ExtraCondensedMedium.ttf": "bae4b7e2ea5f7726bfd0af457b1eaab6f4d273e014fbfcfa70b3a98230797a3d",
-    "fonts/Perfect DOS VGA 437.ttf": "ab5f7798ce9d05aa09380fce2142b11690ba3216a73208954f87c6c63a035102"
+    "fonts/Perfect DOS VGA 437.ttf": "ab5f7798ce9d05aa09380fce2142b11690ba3216a73208954f87c6c63a035102",
+    "gfx/logo.png": "0a76b6b7adc0fb693414d00d690626ddacd0d5dce6e0bd22801965c628ad476f"
   },
   "files": {
     "movie/cs1.srt": "9c728e4fdc3aac30a3e2504d6793ceb2c2bb1a2d729424780e7ed7236aa4be22",
@@ -28,12 +29,40 @@
     "addons/Death Wish/dw2a.srt": "f6ee93ccc3ea65bb2c9fb1f9b02d63fe185b14661b56d41017d1fdc17271cc12",
     "addons/Death Wish/dw3a.srt": "440574fd5ca2a5036dd2952481dacdd7c250d00ccf911c61b24cc5932f7623ad",
     "addons/Death Wish/dw4a.srt": "9e18dc910b39b9fa095f5d77239d564aaccef4fc8473894cd640cd9ca505b54e",
-    "addons/Death Wish/dw4b.srt": "9114e587fb164162054e20f0795999f6e52982fa222f51bf9b4a2b5ecc34d7d1"
+    "addons/Death Wish/dw4b.srt": "9114e587fb164162054e20f0795999f6e52982fa222f51bf9b4a2b5ecc34d7d1",
+    "BLOOD.RFF": "bda76c1608f2bfd84e32723064c8fd1b6db7d3536de6544d0415739ab6b72a44",
+    "tiles000.art": "52c1157e83a5b021791e4b82d08ba988df709c0e245512088e456b22c80672d2",
+    "tiles001.art": "b749755c3a1e0cea466864dc5520e405b85f75f469d6ccccc654039b536194f0",
+    "tiles002.art": "01f982d548045372ec24abee5bcb424dfbb0b9772ecbfbd2c4a07a65acaefc44",
+    "tiles003.art": "fe4d0d3df71048c40f5d1ecb673b16243a81aee7b9a3e9772750e65498e92505",
+    "tiles004.art": "93f9e0771518f675e3b19ee5182e60d691393b1efab7b8a220344ccc5ef461b1",
+    "tiles006.art": "5bf39d7f6f980d076a5348d323c600b3d0467881b27e86411d7902d17db27308",
+    "tiles007.art": "879a6d3a168a594c7a836d1c0948d3ac50f5459169d6a8e9639a4381f6146c87",
+    "tiles008.art": "0ff4b9514efef1d01f34c24a021611dd3b246886cbf20ae633e00ca36bf26cc3",
+    "tiles009.art": "8fca4a6da76b01c2ae270cf03d1bb260fb269bc0f4741f2283b512b80a0a40f6",
+    "tiles010.art": "8108236ccbe4f1dc19b55590141382c7dd8eb33fe31ca5ac2d211300efc91d24",
+    "tiles018.art": "21d2a462ba656a59bed510993a818cef8d5fa6cb85bf94be5343319a6e312d71",
+    "addons/Cryptic Passage/tiles007.art": "2a1ead13f430fd28fb9df7da914f9d0a1973fdc411e68a53015a59c2968381b4",
+    "addons/Cryptic Passage/tiles015.art": "fa582e96b664c6b0867e5d8932275bad82d71cef9a76801af358e7594f546c52",
+    "addons/Death Wish/tiles007.art": "e7bcabb40d77a595653207a0be86288d3dce98ebcf192a921a101a95fa652e39",
+    "addons/Death Wish/tiles008.art": "fc231b6d0bb696711a2260757cb174994f3810741ee642424ee5370e6c340c63",
+    "addons/MARROW/tiles007.art": "e61690ab14ff19c5312de4e5ea0374e6e8e89a5219822800a3a25f7c8d1ad81f",
+    "addons/MARROW/tiles008.art": "ddc388e67cdc94c5737ace088cba0206fcb292768c7cac3f54fd947baab72e30"
+  },
+  "kpf_tiles": {
+    "tiles/0695.png": "e9e9395935c0fdb7008e0486d6d25b73fc308dd1fc7283b0e9641a9ed4810fe9",
+    "tiles/2201.png": "8e3dcfb01fbab1b5038afbc303ccac2965d0cd21971a5342691b51dfdd7fed51"
   },
   "fonts": {
+    "LXGWMarkerGothic-Regular.ttf": "e6a55cfd5f18dc393f92670a164397a69242cb4eabe1d3feb5dc22fc4947a8ba",
+    "LXGWWenKaiGB-Medium.ttf": "6d30174e433f33c582f6dc2e221aea0d53ca70f2f6ee12929bb60577bb24cc73",
+    "LongCang-Regular.ttf": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+    "MaShanZheng-Regular.ttf": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
     "NotoSansSC-VF.ttf": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
     "NotoSerifSC-VF.ttf": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+    "ZCOOLKuaiLe-Regular.ttf": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
     "ZCOOLQingKeHuangYou-Regular.ttf": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+    "ZCOOLXiaoWei-Regular.ttf": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
     "fusion-pixel-12px-monospaced-zh_hans.ttf": "31fc0fc4c7dd0250934e9e000d0c3d64958153d0308737adaf4bae09ac493537"
   }
 }
