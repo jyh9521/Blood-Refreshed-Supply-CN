@@ -1,8 +1,10 @@
 """How each tile with lettering is redrawn. See artwork.Canvas for the operations."""
 import numpy as np
+from PIL import Image, ImageDraw
 
 BASE = {}     # tiles000.art to tiles018.art
 CRYPTIC = {}  # the Cryptic Passage add-on's own tiles
+MARROW = {}   # the MARROW add-on's own tiles
 BLACK = (12, 12, 12)
 
 
@@ -208,8 +210,8 @@ def prison_suit(c):
 @tile(633)
 def rest_in_pieces(c):
     c.erase((2, 24, 57, 34), 'dark', 24, grow=0, soft=1)
-    for char, x, y in (('碎', 9, 29.5), ('尸', 21, 29.3), ('万', 36, 28), ('段', 49, 27.7)):
-        c.text(char, x, y, 9.5, 'sans', fill=(38, 14, 6), noise=0, sharp=1.8)
+    for char, x, y in (('碎', 10.5, 29.5), ('尸', 24.5, 30.5), ('万', 36.5, 28.5), ('段', 49.5, 28.5)):
+        c.small(char, x, y, fill=(38, 14, 6), noise=0)
 
 
 @tile(645)
@@ -984,6 +986,42 @@ def cryptic_title(c):
     c.slab = c.rgb.copy()
     carve(c, '血祭', 159, 167, 38, wide=1.75, gap=13)
     c.release()
+
+
+# The MARROW logo is cut with blades: every stroke is x, y, width there, then the same for its far end.
+BONE = [(24, 10, 9, 80, 5, 2), (28, 2, 3, 27, 40, 8), (71, 3, 10, 69, 40, 7), (46, 22, 6, 70, 21, 6), (48, 20, 6, 47, 40, 6),
+        (12, 36, 9, -4, 66, 0), (6, 42, 6, 90, 38, 9), (92, 34, 10, 80, 60, 0),
+        (30, 52, 9, 24, 90, 9), (24, 88, 9, 2, 138, 0), (24, 56, 7, 78, 54, 7), (73, 50, 9, 77, 90, 11),
+        (77, 88, 11, 98, 140, 0), (28, 72, 5, 74, 71, 6), (26, 87, 5, 76, 87, 6)]
+MARROW_RIGHT = [(60, 16, 3, 112, 11, 9), (84, -8, 9, 66, 44, 0), (76, 30, 7, 75, 78, 7), (72, 32, 6, 106, 30, 7),
+                (103, 26, 8, 105, 84, 9), (77, 46, 5, 103, 45, 5), (77, 60, 5, 103, 60, 5),
+                (50, 8, 1, 60, 26, 9), (48, 42, 5, 64, 38, 7), (62, 38, 8, 54, 66, 5), (54, 62, 5, 64, 80, 7),
+                (62, 76, 7, 42, 96, 0), (58, 84, 8, 100, 96, 10), (98, 96, 10, 146, 84, 0)]
+
+
+def blades(c, strokes, left, top, wide, tall, scale):
+    """Coverage of tapering strokes; wide and tall stretch the skeleton without thickening it."""
+    n = 8
+    image = Image.new('L', (c.solid.shape[1] * n, c.solid.shape[0] * n))
+    draw = ImageDraw.Draw(image)
+    for x0, y0, w0, x1, y1, w1 in strokes:
+        x0, x1 = left + x0 * wide, left + x1 * wide
+        y0, y1 = top + y0 * tall, top + y1 * tall
+        length = np.hypot(x1 - x0, y1 - y0)
+        nx, ny = (y0 - y1) / length / 2 * scale, (x1 - x0) / length / 2 * scale
+        points = [(x0 + nx * w0, y0 + ny * w0), (x1 + nx * w1, y1 + ny * w1),
+                  (x1 - nx * w1, y1 - ny * w1), (x0 - nx * w0, y0 - ny * w0)]
+        draw.polygon([(x * n, y * n) for x, y in points], fill=255)
+    return np.asarray(image.resize(c.solid.shape[::-1], Image.BOX), float) / 255
+
+
+@tile(2046, MARROW)
+def marrow_title(c):
+    c.erase((92, 62, 222, 152), lambda p: p[..., 0] > 60, soft=4, grow=2)
+    cover = np.maximum.reduce([blades(c, BONE, 98, 71, .54, .56, .62),
+                               blades(c, BONE, 156, 71, .25, .56, .5),
+                               blades(c, MARROW_RIGHT, 160, 73, .44, .66, .5)])
+    c.blend(cover, np.array((240, 0, 0), float))
 
 
 @tile(4013, CRYPTIC)

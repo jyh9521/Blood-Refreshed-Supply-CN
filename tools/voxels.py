@@ -1,0 +1,214 @@
+"""Repaint lettering on the voxel models the game shows in place of some tiles.
+
+Only colours change: the shape, pivot and detail levels of every model stay as they were.
+A model face usually matches its tile pixel for pixel, so the drawing of that tile is reused.
+"""
+import struct
+
+import numpy as np
+
+import bloodfmt
+import recipes
+from artwork import CLEAR, Canvas
+from settings import KPF_MODELS, MODEL_LIST
+
+# How a face is seen. axis: looked along; far: seen from the high end; mirror: flip left and right.
+FRONT, BACK, TOP = (1, True, False), (1, False, True), (2, False, False)
+
+
+class Model:
+    def __init__(self, data):
+        self.data = bytearray(data)
+        self.palette = np.frombuffer(data[-768:], np.uint8).reshape(-1, 3).astype(int) * 255 // 63
+        self.levels, start = [], 0
+        while start < len(data) - 768:
+            size, *shape = struct.unpack_from('<4i', data, start)
+            self.levels.append((shape, self._voxels(data, start + 28, shape)))
+            start += 4 + size
+        if start != len(data) - 768:
+            raise ValueError('unexpected model layout')
+
+    @staticmethod
+    def _voxels(data, base, shape):
+        """Return {(x, y, z): place of its colour in the file}."""
+        wide, deep, _ = shape
+        columns = struct.unpack_from(f'<{wide + 1}i', data, base)
+        rows = np.frombuffer(data, '<u2', wide * (deep + 1), base + 4 * (wide + 1)).reshape(wide, deep + 1)
+        places = {}
+        for x in range(wide):
+            for y in range(deep):
+                at, end = (base + columns[x] + int(rows[x, y + k]) for k in (0, 1))
+                while at < end:
+                    top, count = data[at], data[at + 1]
+                    places |= {(x, y, top + k): at + 3 + k for k in range(count)}
+                    at += 3 + count
+        return places
+
+    def face(self, view):
+        """Palette indices of one side and the voxel behind every pixel."""
+        axis, far, mirror = view
+        shape, places = self.levels[0]
+        across, down = [(1, 2), (0, 2), (1, 0)][axis]
+        image = np.full((shape[down], shape[across]), CLEAR, np.uint8)
+        seen = {}
+        for voxel in places:
+            at = voxel[down], shape[across] - 1 - voxel[across] if mirror else voxel[across]
+            if at not in seen or (voxel[axis] > seen[at][axis]) == far:
+                seen[at] = voxel
+        for at, voxel in seen.items():
+            image[at] = self.data[places[voxel]]
+        return image, seen
+
+    def recolour(self, colours):
+        """Set {voxel: palette index}; coarser detail levels take the average of what they cover."""
+        for level, (_, places) in enumerate(self.levels):
+            blocks = {}
+            for (x, y, z), colour in colours.items():
+                blocks.setdefault((x >> level, y >> level, z >> level), []).append(colour)
+            for voxel, group in blocks.items():
+                if voxel in places:
+                    mean = self.palette[group].mean(0)
+                    best = group[0] if len(set(group)) == 1 else \
+                        int(np.square(self.palette[:CLEAR] - mean).sum(1).argmin())
+                    self.data[places[voxel]] = best
+
+
+def red_paint(p):
+    return (p[..., 0] > 70) & (p[..., 0] > p[..., 1] * 2.4)
+
+
+def crate(c):
+    c.erase((5, 3, 35, 17), lambda p: red_paint(p) | (p.max(-1) < 60), grow=0, along='h')
+    c.text('炸药', 20, 10, 12, gap=2, fill=(175, 10, 5), noise=.1)
+
+
+def crate_lid(c):
+    """DANGER runs from corner to corner of the lid."""
+    c.erase((3, 6, 29, 35), red_paint, along='v', soft=1)
+    c.text('危', 10, 26, 12, fill=(170, 10, 5), noise=.1)
+    c.text('险', 21.5, 13.5, 12, fill=(170, 10, 5), noise=.1)
+
+
+def barrel(c):
+    """The plank between two hoops is lower than the letters, so they lie on the hoops as well."""
+    c.erase((4, 13, 27, 19), red_paint, along='h', soft=1)
+    c.small('炸药', 15.5, 16, gap=2, fill=(190, 25, 8), noise=.1)
+
+
+def barrel_lid(c):
+    c.erase((8, 8, 23, 23), red_paint, grow=0, along='v', soft=1)
+    c.text('炸', 15.5, 15.5, 12, fill=(190, 25, 8), noise=.1)
+
+
+def drum(c):
+    for word, x, y, box in (('当心', 34, 41, (18, 34, 56, 48)), ('有毒', 37, 61, (24, 54, 56, 67))):
+        c.erase(box, 'column', 5, along='v', soft=1.5)
+        c.text(word, x, y, fill=(38, 38, 38), strength=.9, gap=3)
+
+
+def armour_piercing(c):
+    c.erase((2, 2, 35, 17), 'dark', 6, grow=1, soft=1.5)
+    c.text('穿甲', 18.5, 9.5, 12, gap=3, fill=(24, 24, 24), noise=0)
+
+
+bullets = recipes.small_label((4, 19, 33, 27), '子弹', 18.5, 23.5, 'dark', 7, gap=3, fill=(24, 24, 24))
+flares = recipes.small_label((7, 5, 32, 12), '信号弹', 19.5, 8.5, 'dark', 9, gap=1, fill=(12, 16, 14))
+shells = recipes.small_label((6, 19, 32, 27), '散弹', 18.5, 23.5, gap=3)
+
+# tile: [(side, recipe or None for the tile's own, (left, top) of the face inside the tile)]
+FACES = {
+    201: [(FRONT, drum, (0, 0))],
+    431: [(FRONT, None, (0, 0))],
+    505: [(FRONT, None, (0, 0))],
+    575: [(FRONT, None, (0, 0))],
+    633: [(FRONT, None, (0, 0))],
+    658: [(FRONT, None, (0, 0))],
+    701: [(FRONT, None, (0, 0))],
+    704: [(FRONT, None, (0, 0))],
+    706: [(FRONT, None, (0, 0))],
+    801: [(FRONT, None, (0, 0)), (BACK, None, (5, 0))],
+    809: [(FRONT, crate, (0, 0)), (BACK, crate, (0, 0)), (TOP, crate_lid, (0, 0))],
+    812: [(FRONT, shells, (0, 0))],
+    814: [(FRONT, bullets, (0, 0))],
+    815: [(FRONT, bullets, (0, 0)), (BACK, armour_piercing, (0, 0))],
+    816: [(FRONT, flares, (0, 0)), (BACK, flares, (0, 0))],
+    819: [(FRONT, None, (0, 4)), (BACK, None, (0, 4))],
+    905: [(FRONT, None, (0, 0))],
+    907: [(FRONT, barrel, (0, 0)), (BACK, barrel, (0, 0)), (TOP, barrel_lid, (0, 0))],
+    1159: [(FRONT, None, (4, 0))],
+}
+ROUND = {201, 505}    # drums: the letters go on around the side
+THIN = {431, 633, 658, 905}  # boards: the back shows the same lettering through
+
+
+def repaint(number, data, font_dir):
+    model = Model(data)
+    colours = {}
+    _, places = model.levels[0]
+    for view, recipe, (left, top) in FACES[number]:
+        image, seen = model.face(view)
+        tile = np.full((image.shape[0] + top, image.shape[1] + left), CLEAR, np.uint8)
+        tile[top:, left:] = image
+        canvas = Canvas(tile, model.palette, font_dir, number)
+        (recipe or recipes.BASE[number])(canvas)
+        out = canvas.result()[top:, left:]
+        for y, x in zip(*np.nonzero((out != image) & (out != CLEAR) & (image != CLEAR))):
+            colours[seen[y, x]] = int(out[y, x])
+    if not colours:
+        raise SystemExit(f'model {number}: nothing was drawn')
+    if number in ROUND | THIN:
+        middle = 0 if number in THIN else model.levels[0][0][1] / 2
+        wanted = {(x, z): colour for (x, _, z), colour in colours.items()}
+        colours |= {v: wanted[v[0], v[2]] for v in places if v[1] >= middle and (v[0], v[2]) in wanted}
+    model.recolour(colours)
+    return bytes(model.data)
+
+
+def read_defs(data):
+    """Return {tile: [(key, value)]} and the source name kept with every entry."""
+    count, _ = struct.unpack_from('<2i', data)
+    at, entries = 8, {}
+
+    def word():
+        nonlocal at
+        end = data.index(b'\0', at)
+        text, at = data[at:end], end + 1
+        return text
+
+    for _ in range(count):
+        number, one = struct.unpack_from('<2i', data, at)
+        at += 8
+        name = word()
+        pairs, = struct.unpack_from('<i', data, at)
+        at += 4
+        entries[number] = one, name, [(word(), word()) for _ in range(pairs)]
+    if at != len(data):
+        raise ValueError('unexpected model list layout')
+    return entries
+
+
+def write_defs(entries):
+    out = [struct.pack('<2i', len(entries), 0)]
+    for number, (one, name, pairs) in entries.items():
+        out.append(struct.pack('<2i', number, one) + name + b'\0' + struct.pack('<i', len(pairs)))
+        out += [key + b'\0' + value + b'\0' for key, value in pairs]
+    return b''.join(out)
+
+
+def render(source, game, font_dir):
+    """Models from the .kpf keep their name; those from BLOOD.RFF are added to the list of models."""
+    rff = bloodfmt.read_rff(game / 'BLOOD.RFF')
+    by_id = {entry[0]: entry[2] for name, entry in rff.items() if name.endswith('.KVX')}
+    table = np.fromfile(game / 'VOXEL.DAT', '<i2')
+    entries = read_defs(source[MODEL_LIST])
+    origin = next(iter(entries.values()))[1]
+    files = {}
+    for number in FACES:
+        if name := KPF_MODELS.get(number):
+            data = source[name]
+        else:
+            name, data = f'voxels/cn_{number:04}.kvx', by_id[int(table[number])]
+            entries[number] = 1, origin, [(b'filename', name.encode())]
+        files[name] = repaint(number, data, font_dir)
+    files[MODEL_LIST] = write_defs(entries)
+    return files

@@ -28,6 +28,17 @@ TTFS = {
 # Images. Most tiles come from the .art files; these two are replaced by a newer picture in a .kpf.
 LOGO = 'gfx/logo.png'
 KPF_TILES = {695: 'Compliance.kpf', 2201: 'BloodEX.kpf'}
+# Voxel models the game shows instead of a tile, and the list that ties them to tile numbers.
+MODEL_LIST = 'defs/compiled/userVoxelDefs.bin'
+KPF_MODELS = {
+    201: 'voxels/0201_TOXICBARREL.KVX',
+    431: 'voxels/0431_BILLBOARD.KVX',
+    505: 'voxels/0505_WASTE.kvx',
+    575: 'voxels/0575_INLOVING.KVX',
+    633: 'voxels/0633_RIP.KVX',
+    658: 'voxels/0658_EXTINGUISHER.KVX',
+    905: 'voxels/0905_SIGN_TICKETS.kvx',
+}
 # The game reads subtitles next to the videos, never from a package, so these files are replaced.
 KEPT = '.original'  # suffix of the untouched copy install.py leaves beside each of them
 OLD_CUTS = 'movie/original'  # the 1997 videos have the same lines with their own timing

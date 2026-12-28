@@ -77,7 +77,7 @@ def render(source, game, font_dir):
 
     packages = {'': main}
     for addon in ADDONS:
-        table = recipes.CRYPTIC if addon == 'Cryptic Passage' else {}
+        table = {'Cryptic Passage': recipes.CRYPTIC, 'MARROW': recipes.MARROW}.get(addon, {})
         tiles, files = Tiles(game, f'addons/{addon}'), {}
         for number in sorted(recipes.BASE.keys() | table.keys()):
             indices = tiles.get(number)

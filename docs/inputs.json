@@ -15,7 +15,15 @@
     "fonts/RobotoSlab-Bold.ttf": "c689cb02115dae51f9a2836a58533425941dbe632ec868cac0ba48269a0cc496",
     "fonts/NotoSans-ExtraCondensedMedium.ttf": "bae4b7e2ea5f7726bfd0af457b1eaab6f4d273e014fbfcfa70b3a98230797a3d",
     "fonts/Perfect DOS VGA 437.ttf": "ab5f7798ce9d05aa09380fce2142b11690ba3216a73208954f87c6c63a035102",
-    "gfx/logo.png": "0a76b6b7adc0fb693414d00d690626ddacd0d5dce6e0bd22801965c628ad476f"
+    "gfx/logo.png": "0a76b6b7adc0fb693414d00d690626ddacd0d5dce6e0bd22801965c628ad476f",
+    "defs/compiled/userVoxelDefs.bin": "aac686ef54fcde4ab12d4367af10701216156202595da1a03ccceb7e86b80a4d",
+    "voxels/0201_TOXICBARREL.KVX": "3558df6bd7459f3d55f7d06f85755668845aef689e9cb0f86a1f1420833dcf68",
+    "voxels/0431_BILLBOARD.KVX": "652a0defea1d3a3e8ff4a1ce11423a804ad747993a56955b3ea4c21fb999a1f0",
+    "voxels/0505_WASTE.kvx": "3e74e765faf9358a0bd0059749ec881d08cd206bc3531adea293fb0ddd62624f",
+    "voxels/0575_INLOVING.KVX": "c18e330697302ee57739fa994233583d9ba0ed449f88133ac1cbb1cf9f128271",
+    "voxels/0633_RIP.KVX": "83b87e5d288ad6bbfa1de36a8def79b4737e1673685076c6d66da3bd91fc6bca",
+    "voxels/0658_EXTINGUISHER.KVX": "297843720ec1cfa87fe1b6feea22fc6e8bc3995d3c77702ff61ded54e76a8b27",
+    "voxels/0905_SIGN_TICKETS.kvx": "9b651ed4f15b811d289ae412aa2cf51c9361b412d4fbb8eae59527a0b66974e3"
   },
   "files": {
     "movie/cs1.srt": "9c728e4fdc3aac30a3e2504d6793ceb2c2bb1a2d729424780e7ed7236aa4be22",
@@ -37,6 +45,7 @@
     "movie/original/cs5.srt": "7c7f1197f84016883de89006307a546e7102f451a4287586381c27bee115a6de",
     "movie/original/cs6.srt": "6fa660771c9e35cc1e0994ac71512606a5bb14aa719404cd02ec42163aceb688",
     "BLOOD.RFF": "bda76c1608f2bfd84e32723064c8fd1b6db7d3536de6544d0415739ab6b72a44",
+    "VOXEL.DAT": "c9cb3b14d0b6459d7f502e6e6859fc988d4a3f73f9652567148a05bae11235a6",
     "tiles000.art": "52c1157e83a5b021791e4b82d08ba988df709c0e245512088e456b22c80672d2",
     "tiles001.art": "b749755c3a1e0cea466864dc5520e405b85f75f469d6ccccc654039b536194f0",
     "tiles002.art": "01f982d548045372ec24abee5bcb424dfbb0b9772ecbfbd2c4a07a65acaefc44",

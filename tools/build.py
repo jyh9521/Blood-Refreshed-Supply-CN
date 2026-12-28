@@ -13,6 +13,7 @@ from PIL import Image
 import catalog
 import fonts
 import images
+import voxels
 from settings import ADDONS, KEPT, KFONTS, KPF_TILES, OLD_CUTS, TITLE, TTFS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -137,6 +138,7 @@ def main():
     files |= build_fonts(source, chars, args.fonts)
     pictures = images.render(source, args.game, args.fonts)
     files |= pictures.pop('')
+    files |= voxels.render(source, args.game, args.fonts)
 
     main_package = args.out / 'mods' / PACKAGE
     packages = {main_package: files}
