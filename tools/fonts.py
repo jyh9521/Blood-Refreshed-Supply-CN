@@ -116,7 +116,8 @@ def build_kfont(name, text, atlas, chars, spec, face_path):
 
     head = [f'texture "fonts/{name}.png"', f'padwidth {pad * zoom:g}']
     if zoom != 1:
-        head += [f'scale {1 / zoom:g}', 'filter linear']
+        # line spacing is multiplied by scale twice, so the original cell height needs zoom squared
+        head += [f'scale {1 / zoom:g}', f'lineheight {height * zoom * zoom}', 'filter linear']
     body = [f'\t{c} {x} {y} {w} {h} {o}' for c, (x, y, w, h, o) in sorted(rows.items())]
     return '\n'.join(head + ['unicode', 'mapchar', '{'] + body + ['}', '']), sheet
 

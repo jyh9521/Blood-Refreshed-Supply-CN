@@ -17,10 +17,10 @@ KFONTS = {
 
 # Vector fonts: Chinese outlines are added to the game's own file, scale is relative to its em.
 TTFS = {
-    'RobotoMono-Bold.ttf': dict(file='NotoSansSC-VF.ttf', weight=700, scale=1.0),
-    'Roboto_Condensed-Bold.ttf': dict(file='NotoSansSC-VF.ttf', weight=700, scale=1.0),
-    'RobotoSlab-Bold.ttf': dict(file='NotoSerifSC-VF.ttf', weight=800, scale=1.0),
-    'NotoSans-ExtraCondensedMedium.ttf': dict(file='NotoSansSC-VF.ttf', weight=500, scale=1.0, common=True),
+    'RobotoMono-Bold.ttf': dict(file='NotoSansSC-VF.ttf', weight=700, scale=1.0, replace='…'),
+    'Roboto_Condensed-Bold.ttf': dict(file='NotoSansSC-VF.ttf', weight=700, scale=1.0, replace='…'),
+    'RobotoSlab-Bold.ttf': dict(file='NotoSerifSC-VF.ttf', weight=800, scale=1.0, replace='…'),
+    'NotoSans-ExtraCondensedMedium.ttf': dict(file='NotoSansSC-VF.ttf', weight=500, scale=1.0, common=True, replace='…'),
     # code page 437 keeps accented letters where the quotes and the ellipsis belong
     'Perfect DOS VGA 437.ttf': dict(file='NotoSansSC-VF.ttf', weight=500, scale=1.0, replace='“”‘’…'),
 }
@@ -28,6 +28,9 @@ TTFS = {
 # Images. Most tiles come from the .art files; these two are replaced by a newer picture in a .kpf.
 LOGO = 'gfx/logo.png'
 KPF_TILES = {695: 'Compliance.kpf', 2201: 'BloodEX.kpf'}
+# The game reads subtitles next to the videos, never from a package, so these files are replaced.
+KEPT = '.original'  # suffix of the untouched copy install.py leaves beside each of them
+OLD_CUTS = 'movie/original'  # the 1997 videos have the same lines with their own timing
 ADDONS = ['Cryptic Passage', 'Death Wish', 'MARROW']
 IMAGE_FONTS = ['LXGWMarkerGothic-Regular.ttf', 'LXGWWenKaiGB-Medium.ttf', 'LongCang-Regular.ttf',
                'MaShanZheng-Regular.ttf', 'ZCOOLKuaiLe-Regular.ttf',

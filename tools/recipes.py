@@ -1103,6 +1103,15 @@ def holy_order(c):
     c.text('喀尔巴阡圣教团', 128, 31.5, 27, 'serif', gap=2, fill=[(120, 130, 125), (95, 105, 100)], noise=.6)
 
 
+@tile(2200)
+def status_bar(c):
+    """ARMOR, HEALTH and AMMO on the full status bar."""
+    for word, box, cy in (('护甲', (43, 21, 67, 29), 25.5), ('生命', (82, 47, 109, 54), 50.5),
+                          ('弹药', (213, 47, 237, 54), 50.5)):
+        c.erase(box, lambda p: p.mean(-1) < 60, soft=1.5, grow=0)
+        c.small(word, (box[0] + box[2]) / 2, cy, fill=(0, 0, 0), noise=0, gap=3)
+
+
 @tile(2201)
 def status_words(c):
     """HEALTH and AMMO below the status bar numbers."""

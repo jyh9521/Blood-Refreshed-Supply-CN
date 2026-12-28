@@ -120,3 +120,9 @@ def translate_srt(data, rows):
         raise ValueError(f'{rows[0]["file"]}: source text changed, review the translation')
     out = [f'{n}\n{time}\n' + r['target'].replace('\\n', '\n') for (n, time, _), r in zip(blocks, rows)]
     return b'\xef\xbb\xbf' + ('\n\n'.join(out) + '\n').encode('utf-8')
+
+
+def subtitle_files(subtitles, old_cuts):
+    """Every subtitle file of the game and its rows, the 1997 videos included."""
+    old = {name.replace('movie/', old_cuts + '/', 1): rows for name, rows in subtitles.items() if name.startswith('movie/')}
+    return subtitles | old

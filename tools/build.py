@@ -13,7 +13,7 @@ from PIL import Image
 import catalog
 import fonts
 import images
-from settings import ADDONS, KFONTS, KPF_TILES, TITLE, TTFS
+from settings import ADDONS, KEPT, KFONTS, KPF_TILES, OLD_CUTS, TITLE, TTFS
 
 ROOT = Path(__file__).resolve().parent.parent
 LOC = 'localization/loc_english.txt'
@@ -53,14 +53,17 @@ def verify_entries(path, files):
             raise SystemExit(f'{path}: not an indexed image: {", ".join(wrong)}')
 
 
-def verify(path, table, subtitles, chars):
+def verify_subtitles(folder, files):
+    for name, rows in files.items():
+        blocks = catalog.split_srt((folder / name).read_bytes().decode('utf-8-sig'))
+        if [t for *_, t in blocks] != [r['target'].replace('\\n', '\n') for r in rows]:
+            raise SystemExit(f'{name} does not read back')
+
+
+def verify(path, table, chars):
     with zipfile.ZipFile(path) as z:
         if catalog.parse_loc(z.read(LOC).decode('utf-8')) != {k: r['target'] for k, r in table.items()}:
             raise SystemExit('translated text does not read back')
-        for name, rows in subtitles.items():
-            if [t for *_, t in catalog.split_srt(z.read(name).decode('utf-8-sig'))] != \
-                    [r['target'].replace('\\n', '\n') for r in rows]:
-                raise SystemExit(f'{name} does not read back')
         for name in KFONTS:
             _, _, glyphs = fonts.parse_kfont(z.read(f'fonts/{name}.kfont').decode('ascii'))
             image = Image.open(io.BytesIO(z.read(f'fonts/{name}.png')))
@@ -77,7 +80,9 @@ def verify(path, table, subtitles, chars):
 def read_inputs(game, font_dir, expected):
     with zipfile.ZipFile(game / 'BloodEX.kpf') as z:
         source = {name: z.read(name) for name in expected['kpf_entries']}
-    source |= {name: (game / name).read_bytes() for name in expected['files']}
+    for name in expected['files']:
+        kept = game / (name + KEPT)  # present once the translation is installed
+        source[name] = (kept if kept.exists() else game / name).read_bytes()
     for number, name in KPF_TILES.items():
         with zipfile.ZipFile(game / name) as z:
             source[images.tile_name(number)] = z.read(images.tile_name(number))
@@ -126,7 +131,8 @@ def main():
         raise SystemExit('\n'.join(problems))
 
     files = {LOC: catalog.translate_loc(text, table).encode('utf-8')}
-    files |= {name: catalog.translate_srt(source[name], rows) for name, rows in subtitles.items()}
+    loose = {name: catalog.translate_srt(source[name], rows)
+             for name, rows in catalog.subtitle_files(subtitles, OLD_CUTS).items()}
     chars = text_chars(table, subtitles) | set(TITLE)
     files |= build_fonts(source, chars, args.fonts)
     pictures = images.render(source, args.game, args.fonts)
@@ -139,9 +145,14 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         write_kpf(target, entries)
         verify_entries(target, entries)
-    verify(main_package, table, subtitles, chars)
+    for name, data in loose.items():
+        (args.out / name).parent.mkdir(parents=True, exist_ok=True)
+        (args.out / name).write_bytes(data)
+    verify(main_package, table, chars)
+    verify_subtitles(args.out, catalog.subtitle_files(subtitles, OLD_CUTS))
     for target, entries in packages.items():
         print(f'{target}  {len(entries)} files  {target.stat().st_size} bytes  sha256 {digest(target.read_bytes())}')
+    print(f'{len(loose)} subtitle files')
 
 
 if __name__ == '__main__':

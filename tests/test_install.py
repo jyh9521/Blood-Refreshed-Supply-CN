@@ -37,6 +37,22 @@ class InstallTest(unittest.TestCase):
         install.remove(self.game)
         self.assertTrue((self.game / 'mods/other.kpf').exists())
 
+    def test_subtitles_are_kept_and_restored(self):
+        for folder in (self.game, self.dist):
+            (folder / 'movie').mkdir()
+        target, kept = self.game / 'movie/cs1.srt', self.game / 'movie/cs1.srt.original'
+        target.write_text('Welcome', encoding='utf-8')
+        (self.dist / 'movie/cs1.srt').write_text('欢迎', encoding='utf-8')
+        for _ in range(2):
+            install.install(self.game, self.dist)
+            self.assertEqual(target.read_text(encoding='utf-8'), '欢迎')
+            self.assertEqual(kept.read_text(encoding='utf-8'), 'Welcome')
+        target.write_text('Welcome back', encoding='utf-8')  # the game was updated
+        install.install(self.game, self.dist)
+        install.remove(self.game)
+        self.assertEqual(target.read_text(encoding='utf-8'), 'Welcome back')
+        self.assertFalse(kept.exists())
+
     def test_missing_build(self):
         (self.dist / 'mods' / install.PACKAGE).unlink()
         with self.assertRaises(SystemExit):
