@@ -223,6 +223,58 @@ class Canvas:
         self.changed |= mask
         return self
 
+    def heal(self, box, kind='both', limit=10, near=None, grow=2, grain=None, whole=False, skip=(), follow=None, power=1.0):
+        """Replace the lettering without a trace: light and shade grow inwards from the clean edge
+        and whole pieces of real grain, cut from the box in grain, are laid over them.
+
+        follow='h' or 'v' lets the shade run along planks or down a drum.
+        """
+        area = self.region(box) & self.solid
+        for item in skip:
+            area &= ~(item(self.rgb) if callable(item) else self.region(item))
+        if self.kept is not None:
+            area &= ~self.kept
+        hole = area if whole else grown(self.find(box, kind, limit, near), grow) & area
+        blocked = np.zeros_like(hole) if self.kept is None else self.kept
+        x0, y0, x1, y1 = max(0, box[0] - 3), max(0, box[1] - 3), box[2] + 3, box[3] + 3
+        cut = (slice(y0, y1), slice(x0, x1))
+        gap = hole[cut]
+        open_ = (self.solid & ~blocked & (grown(area, 2) if whole else area))[cut]
+        if (open_ & ~gap).sum() < 6:  # the lettering fills the box: start from the surface around it
+            open_ = (self.solid & ~blocked & (grown(area, 2) | area))[cut]
+        rim = (open_ & ~gap).astype(float)[..., None]
+        part = self.rgb[cut]
+        sx, sy = {'h': (3, .5), 'v': (.5, 3)}.get(follow, (1.5, 1.5))
+        smooth = blur(part * rim, sx, sy) / np.maximum(blur(rim, sx, sy), 1e-3)
+        part = np.where(gap[..., None], part[rim[..., 0] > 0].mean(0), smooth)
+        across, down = {'h': (1, .02), 'v': (.02, 1)}.get(follow, (1, 1))
+        inside = open_.astype(float)[..., None]
+
+        def around(field):
+            wide = np.pad(field, ((1, 1), (1, 1), (0, 0)))
+            return (wide[:-2, 1:-1] + wide[2:, 1:-1]) * down + (wide[1:-1, :-2] + wide[1:-1, 2:]) * across
+
+        share = np.maximum(around(inside), 1e-6)
+        for _ in range(1500):
+            part[gap] = (around(part * inside) / share)[gap]
+        a, b, c, d = grain or box
+        swatch, sound = self.rgb[b:d, a:c], (self.solid & ~blocked & ~hole & (True if grain else area))[b:d, a:c]
+        weight = sound.astype(float)[..., None]
+        level = blur(swatch * weight, 2, 2) / np.maximum(blur(weight, 2, 2), 1e-3)
+        rough = np.where(sound[..., None], swatch - level, 0)
+        yy, xx = np.nonzero(hole)
+        if min(rough.shape[:2]) < 8 or sound.mean() < .8:  # too little for whole pieces without a visible pattern
+            loose = rough[sound] if sound.any() else np.zeros((1, 3))
+            speckle = loose[self.rng.integers(0, len(loose), len(yy))]
+        else:
+            rough = np.concatenate([rough, rough[::-1]], 0)
+            rough = np.concatenate([rough, rough[:, ::-1]], 1)
+            oy, ox = self.rng.integers(0, rough.shape[0]), self.rng.integers(0, rough.shape[1])
+            speckle = rough[(yy + oy) % rough.shape[0], (xx + ox) % rough.shape[1]]
+        self.rgb[hole] = np.clip(part[yy - y0, xx - x0] + power * speckle, 0, 255)
+        self.changed |= hole
+        return self
+
     def copy(self, box, dx, dy):
         """Copy the pixels that lie (dx, dy) away into box."""
         x0, y0, x1, y1 = box
@@ -321,8 +373,11 @@ class Canvas:
             raise ValueError(f'nothing drawn for {text}')
         return np.asarray(image.crop(ink), float) / 255, n
 
-    def stamp(self, cover, n, cx, cy):
-        """Place a coverage mask with its centre on (cx, cy) and reduce it to tile pixels."""
+    def stamp(self, cover, n, cx, cy, warp=None):
+        """Place a coverage mask with its centre on (cx, cy) and reduce it to tile pixels.
+
+        warp takes tile coordinates x, y and returns where that point lies on the flat sign.
+        """
         h, w = self.solid.shape
         pad = 32
         big = np.zeros(((h + 2 * pad) * n, (w + 2 * pad) * n))
@@ -331,6 +386,11 @@ class Canvas:
         if n == 1:
             x, y = math.floor((cx + pad) - cover.shape[1] / 2 + 0.5), math.floor((cy + pad) - cover.shape[0] / 2 + 0.5)
         big[y:y + cover.shape[0], x:x + cover.shape[1]] = cover
+        if warp:
+            yy, xx = np.indices(big.shape) / n - pad
+            fx, fy = warp(xx, yy)
+            fx, fy = (np.clip(np.nan_to_num((f + pad) * n, nan=0), 0, m - 1).astype(int) for f, m in ((fx, big.shape[1]), (fy, big.shape[0])))
+            big = big[fy, fx]
         small = big.reshape(h + 2 * pad, n, w + 2 * pad, n).mean((1, 3))
         inside = small[pad:-pad, pad:-pad]
         if small.sum() - inside.sum() > 0.5:
@@ -369,16 +429,17 @@ class Canvas:
         self.changed |= drawn
 
     def text(self, text, cx, cy, size=12, face='pixel', fill='same', noise=0.5, shadow=None, shade=(20, 20, 20),
-             depth=0.85, outline=None, thick=1, corners=False, strength=1.0, sharp=1.35, bold=0, glow=None, tint=None, left=False, **form):
+             depth=0.85, outline=None, thick=1, corners=False, strength=1.0, sharp=1.35, bold=0, glow=None, tint=None, left=False, warp=None, sunk=None, **form):
         """Draw a line centred on (cx, cy).
 
         shadow=(dx, dy) or a list of them, painted with shade; outline is a colour around the strokes.
         tint darkens the surface instead of painting it; left puts the left edge at cx.
+        sunk=(dark, light) cuts the letters in: dark along the upper left edge inside, light outside the lower right.
         """
         cover, n = self.shape(text, size, face, **form)
         if left:
             cx += cover.shape[1] / n / 2
-        cover = self.stamp(cover, n, cx, cy)
+        cover = self.stamp(cover, n, cx, cy, warp)
         if bold:
             wide = np.maximum(cover, np.pad(cover, ((0, 0), (1, 0)))[:, :-1])
             cover = cover * (1 - bold) + wide * bold
@@ -407,20 +468,37 @@ class Canvas:
                 self.blend(moved, np.array(shade, float), depth)
         if outline is not None:
             self.blend(body, self.colours(body, outline, noise * 0.5))
+        if sunk:
+            lower = np.pad(cover, 1)[:-2, :-2]
+            self.blend(np.clip(lower - cover, 0, 1), np.array(sunk[1], float), .7)
         self.blend(cover, self.colours(cover, fill, noise) if tint is None else surface * tint, strength)
+        if sunk:
+            self.blend(np.clip(cover - np.pad(cover, 1)[:-2, :-2], 0, 1), np.array(sunk[0], float), .85)
         return self
 
-    def small(self, text, cx, cy, fill='same', gap=1, noise=0.3, shadow=None, shade=(20, 20, 20), depth=0.85):
-        """Hand-set characters for labels smaller than any font."""
-        parts = [np.array([[c == '#' for c in row] for row in small_glyphs.rows(char)], float) for char in text]
-        width = sum(p.shape[1] for p in parts) + gap * (len(parts) - 1)
-        x, y = math.floor(cx - width / 2 + 0.5), math.floor(cy - 3.5)
-        cover = np.zeros(self.solid.shape)
+    def small(self, text, cx, cy, fill='same', gap=1, noise=0.3, shadow=None, shade=(20, 20, 20), depth=0.85,
+              height=None, outline=None, turn=0):
+        """Hand-set characters for labels smaller than any font.
+
+        height picks a set drawn for 6, 7 or 8 rows; turn is a number of quarter turns to the left.
+        """
+        level = {'#': 1, '+': .5, '.': 0}
+        parts = [np.array([[level[c] for c in row] for row in small_glyphs.rows(char, height)], float) for char in text]
+        line = np.zeros((max(p.shape[0] for p in parts), sum(p.shape[1] for p in parts) + gap * (len(parts) - 1)))
+        x = 0
         for part in parts:
-            cover[y:y + part.shape[0], x:x + part.shape[1]] = part
+            line[:part.shape[0], x:x + part.shape[1]] = part
             x += part.shape[1] + gap
+        line = np.rot90(line, turn)
+        x, y = math.floor(cx - line.shape[1] / 2 + 0.5), math.floor(cy - (line.shape[0] / 2 if height else 3.5) + (0.5 if height else 0))
+        cover = np.zeros(self.solid.shape)
+        cover[y:y + line.shape[0], x:x + line.shape[1]] = line
+        if outline is not None:
+            p = np.pad(cover, 1)
+            self.blend(np.max([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]], axis=0), np.array(outline, float), depth)
         if shadow:
-            self.blend(np.roll(cover, shadow[::-1], (0, 1)), np.array(shade, float), depth)
+            for dx, dy in [shadow] if isinstance(shadow[0], (int, float)) else shadow:
+                self.blend(np.roll(cover, (dy, dx), (0, 1)), np.array(shade, float), depth)
         self.blend(cover, self.colours(cover, fill, noise))
         return self
 

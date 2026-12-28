@@ -13,7 +13,7 @@ from artwork import CLEAR, Canvas
 from settings import KPF_MODELS, MODEL_LIST
 
 # How a face is seen. axis: looked along; far: seen from the high end; mirror: flip left and right.
-FRONT, BACK, TOP = (1, True, False), (1, False, True), (2, False, False)
+FRONT, BACK, TOP = (1, True, False), (1, False, True), (2, False, True)
 
 
 class Model:
@@ -78,32 +78,50 @@ def red_paint(p):
 
 
 def crate(c):
-    c.erase((5, 3, 35, 17), lambda p: red_paint(p) | (p.max(-1) < 60), grow=0, along='h')
-    c.text('炸药', 20, 10, 12, gap=2, fill=(175, 10, 5), noise=.1)
+    """New boards inside the frame, as no clean ones are left between the thick letters."""
+    y, x = np.indices(c.solid.shape)
+    inside = c.region((4, 3, 36, 16))
+    c.scatter(inside, (51, 19, 0), (43, 19, 12), (59, 27, 7))
+    c.scatter(inside & (y > 5) & (y < 14) & (x % 4 != 0), (67, 35, 27), (71, 35, 7), (79, 43, 31))
+    c.scatter(inside & ((x % 8 == 0) | (y == 15)), (23, 14, 10), (19, 19, 19))
+    c.text('炸药', 20, 9.5, 11, 'sans', gap=3, fill=(107, 0, 0), noise=.1, outline=(19, 12, 10), sharp=1.8)
 
 
 def crate_lid(c):
     """DANGER runs from corner to corner of the lid."""
     c.erase((3, 6, 29, 35), red_paint, along='v', soft=1)
-    c.text('危', 10, 26, 12, fill=(170, 10, 5), noise=.1)
-    c.text('险', 21.5, 13.5, 12, fill=(170, 10, 5), noise=.1)
+    c.text('危险', 16, 20, 13, 'sans', gap=2, angle=-45, fill=(135, 0, 0), noise=.1, sharp=2.4)
 
 
 def barrel(c):
-    """The plank between two hoops is lower than the letters, so they lie on the hoops as well."""
+    """The hoops give up one row of colour each, so that the plank between them can hold the word."""
     c.erase((4, 13, 27, 19), red_paint, along='h', soft=1)
-    c.small('炸药', 15.5, 16, gap=2, fill=(190, 25, 8), noise=.1)
+    c.rgb[12], c.rgb[19] = c.rgb[13], c.rgb[18]
+    c.changed[12] = c.solid[12]
+    c.changed[19] = c.solid[19]
+    c.small('炸药', 15.5, 16, height=6, gap=2, fill=(135, 20, 5), noise=.2)
 
 
 def barrel_lid(c):
     c.erase((8, 8, 23, 23), red_paint, grow=0, along='v', soft=1)
-    c.text('炸', 15.5, 15.5, 12, fill=(190, 25, 8), noise=.1)
+    c.small('炸药', 15.5, 15.5, height=6, gap=0, turn=3, fill=(143, 38, 10), noise=.1)
 
 
 def drum(c):
-    for word, x, y, box in (('当心', 34, 41, (18, 34, 56, 48)), ('有毒', 37, 61, (24, 54, 56, 67))):
-        c.erase(box, 'column', 5, along='v', soft=1.5)
-        c.text(word, x, y, fill=(38, 38, 38), strength=.9, gap=3)
+    ink = dict(fill=(47, 47, 47), noise=.15, strength=.9, warp=recipes.on_drum(28, 27), sharp=1.7, bold=.3)
+    grain = (20, 33, 40, 37)
+    c.heal((18, 37, 54, 47), whole=True, follow='v', power=.5, grain=grain)
+    c.text('当心', 36, 41.5, 12, 'sans', gap=2, **ink)
+    c.heal((26, 57, 54, 66), whole=True, follow='v', power=.5, grain=grain)
+    c.text('有毒', 35.5, 61, 13, 'sans', gap=1, **{**ink, 'bold': 0, 'sharp': 2.2, 'fill': (36, 36, 36)})
+
+
+def waste(c):
+    c.keep((2, 18, 33, 44), lambda p: p[..., 0] > p[..., 1] * 1.35)
+    c.heal((3, 27, 33, 36), whole=True, follow='v', power=.5, grain=(6, 36, 20, 42))
+    c.text('废物', 17.5, 31.5, 13, 'sans', gap=0, fill=(47, 47, 51), noise=.15, strength=.9, sharp=1.8,
+           warp=recipes.on_drum(17, 16))
+    c.release()
 
 
 def armour_piercing(c):
@@ -111,15 +129,20 @@ def armour_piercing(c):
     c.text('穿甲', 18.5, 9.5, 12, gap=3, fill=(24, 24, 24), noise=0)
 
 
-bullets = recipes.small_label((4, 19, 33, 27), '子弹', 18.5, 23.5, 'dark', 7, gap=3, fill=(24, 24, 24))
-flares = recipes.small_label((7, 5, 32, 12), '信号弹', 19.5, 8.5, 'dark', 9, gap=1, fill=(12, 16, 14))
-shells = recipes.small_label((6, 19, 32, 27), '散弹', 18.5, 23.5, gap=3)
+def bullets(c):
+    c.sample((4, 19, 33, 27), 'dark', 12)
+    c.erase((4, 19, 33, 27), 'dark', 7, grow=0, along='h', soft=1.5)
+    c.small('子弹', 18.5, 23.5, gap=3, fill=(24, 24, 24))
+
+
+flares = recipes.low_label((7, 6, 32, 12), '信号弹', 19.5, 9, 'dark', 9, (15, 24, 21), gap=1)
+shells = recipes.low_label((5, 20, 33, 26), '散弹', 18.5, 23, 'light', 7, (139, 95, 63), gap=3)
 
 # tile: [(side, recipe or None for the tile's own, (left, top) of the face inside the tile)]
 FACES = {
     201: [(FRONT, drum, (0, 0))],
     431: [(FRONT, None, (0, 0))],
-    505: [(FRONT, None, (0, 0))],
+    505: [(FRONT, waste, (0, 0))],
     575: [(FRONT, None, (0, 0))],
     633: [(FRONT, None, (0, 0))],
     658: [(FRONT, None, (0, 0))],

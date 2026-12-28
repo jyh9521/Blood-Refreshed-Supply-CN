@@ -2,6 +2,8 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
+from artwork import blur, grown
+
 BASE = {}     # tiles000.art to tiles018.art
 CRYPTIC = {}  # the Cryptic Passage add-on's own tiles
 MARROW = {}   # the MARROW add-on's own tiles
@@ -18,15 +20,15 @@ def tile(number, table=BASE):
 @tile(14)
 def brain_storage(c):
     c.erase((3, 2, 105, 16), ink=('light', 25))
-    c.text('大脑储藏室', 54, 9, 14, 'black', shadow=(-1, 1), shade=(40, 40, 40), gap=5)
-    c.erase((1, 18, 107, 27), 'dark', 22, ink=('dark', 25))
-    c.text('僵尸禁止入内', 54, 22, gap=4)
+    c.text('大脑储藏室', 54, 9, 13, 'black', shadow=(-1, 1), shade=(40, 40, 40), gap=6)
+    c.erase((1, 18, 107, 27), 'dark', 16, along='h', soft=1)
+    c.small('僵尸禁止入内', 54, 22.5, height=8, gap=6, fill=(51, 19, 0), noise=0)
 
 
 @tile(19)
 def test_subjects(c):
     c.erase((4, 5, 73, 16), ink=('light', 30))
-    c.text('实验对象', 38.5, 10.5, shadow=(-1, 1), shade=(50, 50, 50), gap=2)
+    c.text('实验对象', 38.5, 10, 11, 'sans', shadow=(-1, 1), shade=(43, 43, 43), gap=6, sharp=1.8)
 
 
 @tile(66)
@@ -39,14 +41,14 @@ def infirmary(c):
 def k_marche(c):
     blue = lambda p: p[..., 2] > p[..., 0] * 1.1
     c.sample((30, 8, 108, 26), lambda p: blue(p) & (p[..., 2] > 125))
-    c.erase((27, 7, 109, 27), lambda p: blue(p) | (p.mean(-1) < 62))
-    c.text('超市', 68, 17, 22, 'serif', gap=6, shadow=(-1, 1), shade=(35, 40, 75))
+    c.heal((27, 6, 111, 28), whole=True, grain=(30, 3, 90, 8))
+    c.text('超市', 66, 16.5, 21, 'serif', gap=8, shadow=[(-1, 1), (-2, 2)], shade=(43, 43, 43))
 
 
 @tile(133)
 def suicide_ward(c):
-    c.erase((5, 4, 123, 16), ink=('light', 18), limit=10)
-    c.text('协助自杀病房', 64, 10, shadow=(-1, 1), shade=(28, 28, 28), gap=6)
+    c.heal((5, 4, 123, 16), 'light', 9, grow=1)
+    c.text('协助自杀病房', 64, 9.8, 9.5, 'sans', gap=8, sharp=1.9, fill=(99, 99, 99), noise=.2, shadow=(-1, 1), shade=(23, 23, 23))
 
 
 @tile(143)
@@ -62,12 +64,23 @@ def hospital_information(c):
     c.text('入院登记处', 37.5, 23.5, shadow=(-1, 1), shade=(60, 60, 60), gap=1)
 
 
+def on_drum(middle, radius, rise=0):
+    """The wall of a drum turns away towards its edges; seen from above, a line also climbs there."""
+    def warp(x, y):
+        across = np.clip((x - middle) / radius, -.999, .999)
+        return middle + radius * np.arcsin(across), y + rise * (1 - np.sqrt(1 - across ** 2))
+    return warp
+
+
 @tile(201)
 def toxic_drum(c):
-    c.erase((18, 37, 55, 50), 'column', 5, along='v', soft=1.5)
-    c.text('当心', 34, 43, fill=(38, 38, 38), strength=.9, gap=4)
-    c.erase((28, 57, 55, 69), 'column', 5, along='v', soft=1.5)
-    c.text('有毒', 37, 63, fill=(38, 38, 38), strength=.9, gap=2)
+    ink = dict(fill=(43, 43, 43), noise=.15, strength=.9, warp=on_drum(28, 28, 5), sharp=1.7)
+    ink['bold'] = .3
+    c.heal((18, 39, 54, 48), whole=True, follow='v', power=.5, grain=(20, 34, 40, 38))
+    c.heal((40, 36, 54, 39), whole=True, follow='v', power=.5, grain=(20, 34, 40, 38))
+    c.text('当心', 36, 43, 12, 'sans', gap=2, **ink)
+    c.heal((27, 59, 54, 67), whole=True, follow='v', power=.5, grain=(20, 34, 40, 38))
+    c.text('有毒', 35.5, 63, 13, 'sans', gap=1, **{**ink, 'bold': 0, 'sharp': 2.2, 'fill': (36, 36, 36)})
 
 
 @tile(353)
@@ -78,17 +91,19 @@ def emergency_room(c):
 
 @tile(359)
 def westbound(c):
-    c.erase((3, 13, 113, 22), 'dark', 20, ink=('dark', 25), skip=[lambda p: p[..., 0] < p[..., 2] * 1.6])
-    c.text('西行慢车', 58, 17.5, 11, 'black', gap=14)
+    c.erase((3, 13, 113, 21), 'dark', 9, ink=('dark', 25), skip=[lambda p: p[..., 0] < p[..., 2] * 1.6], along='h')
+    for char, x in zip('西行慢车', (15, 39, 76, 100)):
+        c.small(char, x, 17, height=8, fill=(51, 23, 11), noise=.2)
 
 
 @tile(402)
 def punch_o_meter(c):
-    c.erase((5, 5, 100, 13), ink=('light', 25), limit=16)
-    c.text('测测你的力气', 52, 9, 10.5, 'sans', gap=4, shadow=(-1, 1), shade=(60, 22, 12))
+    c.sample((5, 5, 100, 13), 'light', 25)
+    c.heal((5, 5, 100, 13), 'light', 9, grow=1)
+    c.small('测测你的力气', 52, 8.5, height=8, gap=6, noise=.3, shadow=(-1, 1), shade=(45, 16, 8))
     c.sample((6, 15, 97, 28), near=[(85, 105, 165), (100, 120, 180)], limit=40)
     c.erase((5, 14, 98, 29), limit=8)
-    c.text('拳力计！', 52, 21.5, 14, 'black', gap=5, shadow=(-1, 1), shade=(25, 25, 60))
+    c.text('拳力计！', 52, 21.5, 13, 'black', gap=6, shadow=(-1, 1), shade=(25, 25, 60))
 
 
 def ward(name):
@@ -107,18 +122,23 @@ for number, name in ((423, '麻风病房'), (425, '疥疮病房'), (426, '梅毒
 
 @tile(431)
 def arrivals(c):
-    c.sample((4, 8, 81, 15), 'light', 40)
-    c.erase((4, 8, 38, 15), whole=True, source=(6, 34, 30, 39))
-    c.erase((42, 8, 81, 15), whole=True, source=(6, 34, 30, 39))
-    c.text('到站', 21, 11.5, 9, 'black', gap=4)
-    c.text('离站', 62, 11.5, 9, 'black', gap=4)
+    """The rule below the headings moves down one row to give the characters some air."""
+    c.heal((4, 8, 39, 15), 'light', 8, grow=0, power=.5)
+    c.heal((41, 8, 82, 15), 'light', 14, grow=0, power=.5)
+    c.rgb[16, 3:82] = c.rgb[15, 3:82]
+    c.rgb[15, 3:39], c.rgb[15, 41:82] = c.rgb[14, 3:39], c.rgb[14, 41:82]
+    c.changed[15:17, 3:82] = True
+    lamp = [(99, 99, 99), (115, 115, 115)]
+    c.small('到站', 22, 12, height=6, gap=5, fill=lamp)
+    c.small('发车', 61, 12, height=6, gap=5, fill=lamp)
 
 
 @tile(505)
 def waste(c):
-    c.keep((4, 26, 33, 36), lambda p: p[..., 0] > p[..., 1] * 1.35)
-    c.erase((4, 24, 33, 38), 'column', 9, along='v', soft=1.5)
-    c.text('废物', 17, 31, 12, fill=(45, 45, 45), strength=.9, gap=2)
+    blood = lambda p: p[..., 0] > p[..., 1] * 1.35
+    c.keep((3, 20, 33, 42), blood)
+    c.heal((3, 26, 33, 36), whole=True, follow='v', power=.5, grain=(6, 36, 20, 42))
+    c.text('废物', 17.5, 31.5, 13, 'sans', gap=0, fill=(43, 43, 47), noise=.15, strength=.9, sharp=1.8, warp=on_drum(17, 17, 3))
     c.release()
 
 
@@ -131,18 +151,31 @@ def random_sign(word):
 
 
 tile(527)(random_sign('武器'))
-tile(821)(random_sign('路人'))
+
+
+@tile(821)
+def random_dude(c):
+    """Bright letters standing out from the wood, with their shade to the lower right."""
+    c.heal((2, 2, 39, 23), lambda p: (p[..., 2] > 60) | (p.max(-1) < 45), grow=1, power=1)
+    for word, y in (('随机', 7), ('路人', 17.5)):
+        c.text(word, 20.5, y, 10.5, 'sans', gap=3, fill=[(203, 171, 143), (175, 131, 119), (160, 108, 98)], noise=.4, sharp=1.8,
+               shadow=[(1, 0), (0, 1), (1, 1)], shade=(39, 15, 0), depth=1)
 
 
 @tile(225)
 def shadow_show(c):
     pink = lambda p: (p[..., 2] > 75) & (p[..., 0] > p[..., 2] * 1.1)
-    letters = lambda p: pink(p) | (p.max(-1) < 48)
-    other = [(56, 19, 148, 37), lambda p: p[..., 2] > p[..., 0]]
-    c.erase((26, 6, 180, 30), letters, ink=(pink, 0), skip=other)
-    c.text('库格与达克的', 102, 15.5, 18, 'marker', gap=5, arc=8, bold=.4, shadow=(-1, 1), shade=(50, 18, 14))
-    c.erase((19, 28, 189, 49), letters, skip=other)
-    c.text('群魔皮影戏', 102, 42.5, 18, 'marker', gap=7, arc=-6, bold=.4, shadow=(-1, 1), shade=(50, 18, 14))
+    letters = lambda p: pink(p) | (p.max(-1) < 62)
+    c.sample((26, 6, 180, 30), pink)
+    y, x = np.indices(c.solid.shape)
+    eye = ((x - 101) / 10.5) ** 2 + ((y - 28.5) / 9.5) ** 2 < 1
+    trim = lambda p: (p[..., 0] > 70) & (p[..., 0] > p[..., 1] * 2.5)  # the red and gold border
+    other = [(56, 22, 148, 33), lambda p: eye, trim, lambda p: p[..., 2] > p[..., 0]]
+    c.erase((22, 5, 184, 31), letters, skip=other, grow=2)
+    c.erase((19, 27, 191, 50), letters, skip=other, grow=2)
+    style = dict(gap=7, bold=.5, shadow=[(-1, 1), (-1, 2)], shade=(35, 12, 6), depth=1)
+    c.text('库格与达克的', 102, 14.5, 15, 'marker', arc=7, **style)
+    c.text('群魔皮影戏', 102, 42, 15, 'marker', arc=-5, **style)
 
 
 @tile(335)
@@ -156,25 +189,28 @@ def spine_crusher(c):
 
 @tile(356)
 def book_signing(c):
-    c.erase((6, 3, 47, 20), 'dark', 22, ink=('dark', 30), skip=[(9, 19, 42, 20)])
-    c.text('乔乔亲临', 27, 11.5, 12.5, 'black', gap=-1)
+    curl = [lambda p: np.add(*np.indices(p.shape[:2])[::-1]) < 13]
+    c.heal((4, 2, 49, 20), 'dark', 12, skip=curl)
+    c.text('乔乔亲临', 28, 11.5, 10, 'black', gap=0, fill=(38, 38, 38), noise=.2, sharp=1.8)
     c.erase((1, 67, 51, 74), 'dark', 22, ink=('dark', 30))
-    c.text('签名售书', 26, 71.5, 10, 'black', gap=1)
+    c.text('签名售书', 26, 71, 9.5, 'black', gap=1, sharp=1.8)
 
 
 @tile(420)
 def northbound(c):
-    c.sample((5, 10, 65, 29), 'light', 40)
-    c.erase((5, 11, 65, 29), limit=13)
-    c.text('北行特快', 34.5, 20, 14, 'black', gap=0, shadow=(-1, 1), shade=(30, 32, 70))
+    edge = grown(~c.solid, 3)
+    c.sample((5, 10, 65, 29), 'light', 45)
+    c.heal((5, 11, 64, 30), lambda p: (p[..., 0] > 85) | (p.mean(-1) < 52), grow=1, skip=[lambda p: edge])
+    c.copy((14, 27, 15, 28), 3, 0)
+    c.text('北行特快', 34, 18.5, 12, 'black', gap=1, fill=(131, 131, 151), noise=.3, shadow=(-1, 1), shade=(26, 28, 55), depth=1)
 
 
 @tile(440)
 def monkey_wrestling(c):
-    c.erase((4, 1, 49, 8), 'dark', 22, ink=('dark', 30))
-    c.text('今晚！', 26, 5, 9.5, 'black', gap=3)
-    c.erase((2, 11, 50, 22), 'dark', 18)
-    c.text('猴子摔跤', 26, 16.5, bold=.4)
+    c.heal((3, 1, 50, 9), 'dark', 12, grow=1)
+    c.small('今晚！', 26, 4.5, height=7, gap=4, fill=(43, 43, 43))
+    c.erase((2, 11, 50, 23), 'dark', 14)
+    c.text('猴子摔跤', 26, 16.5, fill=(40, 40, 40), bold=.4)
 
 
 @tile(444)
@@ -182,9 +218,8 @@ def tax_dollars(c):
     c.erase((5, 4, 78, 19), 'dark', 20, ink=('dark', 28))
     c.text('税款用在此处', 41.5, 11.5, bold=.5)
     c.erase((5, 25, 78, 60), 'dark', 20)
-    c.text('交通部', 41.5, 31, gap=3, bold=.5)
-    c.text('铁轨更换', 41.5, 43, gap=3, bold=.5)
-    c.text('工程', 41.5, 55, gap=6, bold=.5)
+    c.text('交通部', 41.5, 34, gap=3, bold=.5)
+    c.text('换轨工程', 41.5, 50.5, gap=3, bold=.5)
 
 
 @tile(453)
@@ -197,21 +232,23 @@ def possum_gallo(c):
 @tile(575)
 def wreath_banner(c):
     pink = lambda p: p[..., 0] > p[..., 2] * 1.25
-    c.erase((0, 0, 70, 7), pink, ink=(pink, 0), grow=0)
-    c.text('深切悼念', 35, 4, 8.3, 'sans', gap=6, sharp=1.8)
+    c.erase((0, 0, 70, 7), pink, grow=0)
+    c.small('永怀', 35, 3.5, height=6, gap=16, fill=(155, 104, 84), noise=.2)
 
 
 @tile(631)
 def prison_suit(c):
-    c.erase((5, 3, 32, 12), 'dark', 18, ink=('dark', 30))
-    c.text('金布尔', 18.5, 8, 9, 'black', gap=0)
+    c.heal((4, 2, 32, 13), 'dark', 9, grain=(10, 14, 25, 24), skip=[lambda p: np.indices(p.shape[:2])[0] < 3])
+    c.small('金布尔', 18, 8, height=8, gap=0, fill=(51, 19, 0), noise=0)
 
 
 @tile(633)
 def rest_in_pieces(c):
-    c.erase((2, 24, 57, 34), 'dark', 24, grow=0, soft=1)
-    for char, x, y in (('碎', 10.5, 29.5), ('尸', 24.5, 30.5), ('万', 36.5, 28.5), ('段', 49.5, 28.5)):
-        c.small(char, x, y, fill=(38, 14, 6), noise=0)
+    ink = lambda p: p[..., 0] < 82
+    for box in ((3, 25, 19, 32), (19, 26, 30, 33), (31, 24, 56, 31)):
+        c.erase(box, ink, grow=0, along='h', soft=1)
+    for char, x, y in (('死', 11, 28.5), ('无', 25, 29.5), ('全', 38, 27.5), ('尸', 49, 27.5)):
+        c.small(char, x, y, height=6, fill=(55, 25, 12), noise=0)
 
 
 @tile(645)
@@ -249,10 +286,10 @@ def house_of_horrors(c):
 
 @tile(658)
 def extinguisher(c):
-    c.paint((3, 71, 45, 76), (92, 92, 92), .5)
-    c.paint((3, 76, 33, 85), (92, 92, 92), .5)
-    c.small('小心', 12.5, 77.5, fill=(30, 30, 30))
-    c.small('火', 26, 77.5, fill=(150, 22, 8))
+    c.heal((4, 71, 43, 77), 'dark', 8, grow=1)
+    c.small('如有', 14, 74, height=6, gap=3, fill=(35, 35, 35), noise=.2)
+    c.paint((15, 77, 32, 85), (48, 48, 48), .5)
+    c.small('火灾', 23.5, 81, height=6, gap=1, fill=(147, 38, 24), noise=.2)
 
 
 @tile(695)
@@ -262,26 +299,27 @@ def hospital(c):
     c.text('医院', 53, 10.5, 15, 'black', gap=16, shadow=(-1, 1), shade=(40, 40, 40))
 
 
-def grave(box, word, x, y, size=15, face='serif', limit=20, **form):
+def grave(box, word, x, y, size=15, face='serif', limit=9, grain=None, kind='both', grow=2, ink=(43, 43, 43), **form):
     def draw(c):
-        c.erase(box, 'dark', limit, ink=('dark', limit + 12), soft=2)
-        c.text(word, x, y, size, face, shadow=(1, 1), shade=(135, 135, 135), depth=.45, **form)
+        c.heal(box, kind, limit, grow=grow, grain=grain)
+        c.text(word, x, y, size, face, fill=ink, noise=.2, sunk=((27, 27, 27), (115, 115, 115)), **form)
     return draw
 
 
-tile(701)(grave((6, 16, 38, 30), '安息', 21.5, 23, gap=1))
-tile(702)(grave((17, 15, 48, 29), '安息', 32.5, 22, 14, gap=1))
-tile(704)(grave((14, 15, 43, 31), '安息', 29, 23, angle=4))
-tile(706)(grave((11, 27, 45, 41), '安息', 28, 33.5, gap=1))
-tile(4829)(grave((13, 16, 42, 29), '安息', 27.5, 22, gap=0))
+tile(701)(grave((4, 14, 40, 32), '安息', 21.5, 23, 14, gap=2, grain=(12, 4, 32, 14)))
+tile(702)(grave((16, 16, 48, 28), '安息', 32, 21.6, 12.5, gap=3, kind='dark', grow=1))
+tile(704)(grave((13, 15, 44, 32), '安息', 28.5, 23.5, 13, 'pen', gap=2, lean=-.12, wide=.92, bold=.4, grain=(16, 33, 42, 43)))
+tile(706)(grave((9, 25, 46, 43), '安息', 27.5, 33.5, 14, gap=2, grain=(14, 17, 40, 25)))
+tile(4829)(grave((12, 15, 44, 30), '安息', 27.5, 22, 13, gap=2, limit=7, ink=(15, 15, 15), grain=(26, 6, 34, 14)))
 
 
 @tile(740)
 def pickman(c):
-    c.erase((22, 6, 72, 14), 'both', 16, ink=('light', 18))
-    c.text('皮克曼', 46.5, 9.8, 9.5, 'sans', gap=3, sharp=1.8, fill=(205, 150, 125), noise=.2, shadow=(-1, 1), shade=(95, 55, 20))
-    c.erase((6, 15, 88, 22), 'dark', 20, ink=('dark', 28))
-    c.text('珍本书籍与地图', 47, 18.3, 9, 'sans', gap=2, sharp=1.8)
+    c.sample((22, 6, 72, 14), 'light', 18)
+    c.heal((23, 5, 71, 15), 'both', 9, grow=1, follow='h', power=.5)
+    c.small('皮克曼', 46.5, 9, height=8, gap=5, fill=(185, 135, 120), noise=.3, shadow=(-1, 1), shade=(95, 55, 20))
+    c.heal((6, 15, 88, 23), 'dark', 10, grow=1, follow='h', power=.5)
+    c.small('珍本与地图', 46.5, 19, height=7, gap=5, fill=(71, 43, 7), noise=.2)
 
 
 @tile(741)
@@ -296,42 +334,46 @@ def amontillado(c):
     mortar = (y % 9 == 1) | joints
     c.scatter(wall & ~mortar, (147, 43, 11), (135, 43, 15))
     c.scatter(wall & mortar, (111, 39, 7), (99, 35, 15))
-    c.text('一桶', 25, 12, 11.5, 'pen', gap=0, bold=.4, shadow=(-1, 1), shade=(60, 18, 8))
-    c.text('阿蒙蒂亚多', 77, 16.5, 19, 'brush', gap=-1, bold=.5, shadow=(-1, 1), shade=(60, 18, 8))
-    c.text('酒吧烧烤', 64.5, 36, 15, 'serif', gap=8, fill=[(200, 140, 95), (165, 105, 60)], bold=.3,
-           shadow=(-1, 1), shade=(60, 18, 8))
+    fall = dict(shadow=[(-1, 1), (-2, 2)], shade=(75, 31, 11), depth=1)
+    c.text('一桶', 22, 10, 10.5, 'sans', gap=0, sharp=1.8, **fall)
+    c.text('阿蒙蒂亚多', 77, 16.5, 17, 'brush', gap=-1, bold=.5, **fall)
+    c.text('酒吧烧烤', 64.5, 35, 14, 'serif', gap=9, fill=[(200, 140, 95), (165, 105, 60)], bold=.3, **fall)
 
 
 @tile(742)
 def notice(c):
-    c.erase((2, 13, 30, 22), 'dark', 22, ink=('dark', 35))
-    c.text('告示', 16, 17.5, 10.5, 'black', gap=2)
+    c.heal((2, 13, 30, 23), 'dark', 10, grow=1)
+    c.small('告示', 16, 18, height=8, gap=4, fill=(55, 55, 55), noise=.2)
 
 
 @tile(743)
 def news(c):
+    """The wooden strip grows by one row at the bottom to keep a margin below the characters."""
     c.erase((20, 1, 42, 6), whole=True, source=(18, 1, 21, 6), along='h', soft=2)
-    c.small('新闻', 31, 3.5, gap=2, fill=(42, 32, 26))
+    c.rgb[7, 18:44], c.rgb[6, 18:44] = c.rgb[6, 18:44], c.rgb[5, 18:44]
+    c.changed[6:8, 18:44] = True
+    c.small('日报', 31, 4, height=6, gap=4, fill=(51, 51, 51), noise=.2)
 
 
 @tile(744)
 def warning(c):
     c.scatter(c.region((13, 6, 49, 13)), (147, 43, 11), (135, 43, 15), (135, 43, 15))
-    c.small('警告！', 31, 8.5, gap=3, fill=(48, 20, 8))
+    c.small('当心！', 31, 9.5, height=6, gap=5, fill=(59, 27, 7), noise=0)
 
 
 @tile(751)
 def manager(c):
     c.sample((4, 3, 41, 9), 'light', 18)
-    c.erase((3, 2, 41, 10), 'light', 9, grow=0)
-    c.text('经理室', 22, 6, 10.5, 'sans', gap=3, shadow=(-1, 1), shade=(45, 20, 5), sharp=1.8)
+    c.heal((3, 2, 41, 10), 'light', 6, grow=1, power=.6)
+    c.small('经理', 22, 5.5, height=7, gap=7, noise=.4)
 
 
 @tile(752)
 def admission(c):
-    c.erase((5, 3, 55, 20), 'dark', 24, ink=('dark', 35))
-    c.text('入场', 29.5, 6.5, 9, 'sans', gap=5, sharp=1.8)
-    c.text('10 张票', 29.5, 15.8, 9, 'sans', gap=2, sharp=1.8)
+    c.heal((5, 3, 55, 20), 'dark', 12, grow=1)
+    c.small('入场', 29.5, 7, height=8, gap=6, fill=(45, 20, 16), noise=.2)
+    c.small('10', 17.5, 16, height=8, gap=1, fill=(39, 15, 10), noise=.2)
+    c.small('张票', 35.5, 16, height=8, gap=4, fill=(39, 15, 10), noise=.2)
 
 
 @tile(761)
@@ -356,38 +398,37 @@ def dismembered_momma(c):
 @tile(801)
 def gasoline(c):
     y, x = np.indices(c.solid.shape)
-    band = np.abs(x + y - 34) < 9
-    c.erase((5, 4, 30, 32), lambda p: (p[..., 0] < 120) & band, soft=1.5, skip=[lambda p: ~band, lambda p: p[..., 2] > 45])
-    c.small('汽', 13, 21.5, noise=0, fill=(40, 16, 10))
-    c.small('油', 22, 12, noise=0, fill=(40, 16, 10))
+    ink = c.region((4, 6, 31, 34)) & (np.abs(x + y - 38.5) < 7) & (c.rgb[..., 0] < 128) & (c.rgb[..., 2] < 60)
+    c.scatter(ink, (171, 43, 11), (171, 43, 11), (159, 43, 11), (183, 39, 7))
+    c.text('汽油', 19, 19.5, 11.5, 'sans', angle=45, gap=1, fill=(59, 24, 7), noise=.1, sharp=2.4)
 
 
 @tile(809)
 def tnt_box(c):
     red = lambda p: (p[..., 0] > 85) & (p[..., 0] > p[..., 1] * 2.2)
     c.erase((5, 7, 35, 20), lambda p: red(p) | (p.max(-1) < 55), grow=0)
-    c.text('炸药', 20, 13.5, 12, 'black', gap=2, fill=[(165, 45, 15), (130, 25, 8)], noise=.3, outline=(35, 14, 6))
+    c.text('炸药', 20, 13.5, 11, 'sans', gap=3, fill=[(145, 45, 15), (123, 39, 15)], noise=.3, outline=(23, 14, 10), sharp=1.8)
 
 
-def small_label(box, word, x, y, kind='light', limit=10, shadow=None, shade=BLACK, fill='same', **form):
+def low_label(box, word, x, y, kind, limit, fill, gap=2, height=6, **form):
     def draw(c):
-        c.sample(box, kind, limit + 5)
-        c.erase(box, kind, limit, grow=0, along='h', soft=1.5)
-        c.small(word, x, y, fill=fill, shadow=shadow, shade=shade, **form)
+        c.heal(box, kind, limit, grow=0, follow='h', power=.6)
+        c.small(word, x, y, height=height, fill=fill, gap=gap, noise=.15, **form)
     return draw
 
 
-tile(812)(small_label((5, 17, 32, 24), '散弹', 18, 20.5, gap=2, shadow=(-1, 1), shade=(60, 25, 10)))
-tile(814)(small_label((3, 18, 31, 25), '子弹', 16.5, 21, 'dark', 7, gap=2, fill=(8, 8, 8)))
-tile(815)(small_label((3, 18, 31, 25), '弹药', 16.5, 21, 'dark', 7, gap=2, fill=(8, 8, 8)))
+tile(812)(low_label((5, 18, 32, 24), '散弹', 18, 21, 'light', 5, (123, 75, 43), gap=3, shadow=(-1, 1), shade=(51, 23, 11)))
+tile(814)(low_label((3, 19, 31, 25), '子弹', 16.5, 22, 'dark', 5, (15, 15, 17), gap=3))
+tile(815)(low_label((3, 19, 31, 25), '弹药', 16.5, 22, 'dark', 5, (15, 15, 17), gap=3))
 for number in (816, 818, 819):
-    tile(number)(small_label((7, 9, 32, 16), '信号弹', 19.5, 12.5, 'dark', 9, gap=1, fill=(28, 12, 6)))
+    tile(number)(low_label((7, 10, 32, 16), '信号弹', 19.5, 13, 'dark', 9, (51, 19, 0), gap=1))
 
 
 @tile(823)
 def no_admittance(c):
-    c.erase((5, 4, 59, 18), 'dark', 18, ink=('dark', 28))
-    c.text('禁止入内', 32, 11.5, 12.5, 'black', gap=1)
+    rivets = [(4, 2, 9, 7), (55, 2, 60, 7), (4, 17, 9, 21), (55, 17, 60, 21)]
+    c.heal((5, 4, 59, 19), 'dark', 7, grow=2, skip=rivets)
+    c.text('禁止入内', 32, 11.3, 11.5, 'black', gap=2, fill=(35, 35, 40), noise=.2)
 
 
 def paint_over(word_boxes, clean=None, transparent=False, size=16, gap=0):
@@ -403,14 +444,13 @@ def paint_over(word_boxes, clean=None, transparent=False, size=16, gap=0):
     return draw
 
 
-tile(824)(paint_over([('禁止', 26, 9.5, 2), ('入内', 27, 24, -3)], (6, 3, 46, 31)))
 tile(826)(paint_over([('闲人', 21, 8.5, 5), ('免进', 30, 23, 4)], transparent=True, size=15, gap=2))
 
 
 @tile(836)
 def decoy(c):
-    c.erase((2, 30, 21, 36), 'dark', 40, grow=0, ink=('dark', 60))
-    c.small('诱饵', 11.5, 33)
+    c.paint((1, 31, 22, 37), (223, 187, 103), 0)
+    c.small('诱饵', 11.5, 34, height=6, gap=1, fill=(75, 31, 11), noise=0)
 
 
 @tile(844)
@@ -424,27 +464,26 @@ def freaks(c):
     blue = lambda p: p[..., 2] > p[..., 0] * 1.12
     gold = lambda p: p[..., 0] > p[..., 2] * 1.35
     c.keep((4, 19, 26, 29))
-    c.sample((6, 4, 92, 23), lambda p: gold(p) & (p[..., 0] > 120))
-    c.erase((3, 3, 94, 26), lambda p: blue(p) | gold(p))
-    c.text('怪胎秀', 48, 14, 21, 'toy', gap=7, bold=.7, outline=(75, 80, 135))
+    c.heal((3, 3, 94, 26), lambda p: blue(p) | gold(p), grow=2, grain=(40, 24, 78, 28))
+    c.text('怪胎秀', 48, 14, 19, 'black', gap=9, outline=[(63, 71, 119), (51, 55, 95)], corners=True, noise=.4,
+           fill=[(171, 135, 79), (155, 119, 75), (127, 87, 59)])
     c.release()
 
 
 @tile(905)
 def ticket_prices(c):
-    c.erase((2, 2, 54, 11), 'dark', 22, ink=('dark', 35))
-    c.text('票价', 28, 6.8, 10.5, 'black', gap=8)
-    c.sample((2, 14, 25, 20), 'light', 60)
-    for word, y in (('成人', 17), ('儿童', 26)):
+    c.heal((2, 2, 54, 11), 'dark', 12, grow=1)
+    c.small('票价', 28, 6.5, height=8, gap=9, fill=(30, 30, 30), noise=.2)
+    for word, y in (('大人', 17), ('小孩', 25)):
         c.erase((2, y - 3, 25, y + 3), whole=True, source=(26, 15, 40, 19))
-        c.small(word, 13, y - .5, gap=3)
+        c.small(word, 12, y, height=6, gap=3, fill=[(147, 147, 147), (115, 115, 115)], noise=.4)
 
 
 @tile(907)
 def tnt_barrel(c):
-    red = lambda p: (p[..., 0] > 80) & (p[..., 0] > p[..., 1] * 2.6)
+    red = lambda p: (p[..., 0] > 74) & (p[..., 0] > p[..., 1] * 2.1)
     c.erase((5, 15, 30, 23), red, along='v', soft=1, skip=[lambda p: p[..., 0] < p[..., 2] * 1.5])
-    c.small('炸药', 16.5, 19, gap=2, fill=[(175, 45, 14), (140, 28, 8)])
+    c.small('炸药', 16.5, 19, height=7, gap=2, fill=[(135, 43, 15), (111, 39, 15)], outline=(19, 12, 10), depth=.9)
 
 
 @tile(824)
@@ -452,8 +491,8 @@ def keep_out(c):
     red = lambda p: (p[..., 0] > 75) & (p[..., 0] > p[..., 1] * 3)
     c.sample((6, 3, 46, 31), lambda p: (p[..., 0] > 100) & (p[..., 1] < 25))
     c.erase((6, 3, 46, 31), red, along='v', soft=1)
-    c.text('禁止', 26, 9.5, 15, 'marker', angle=3, bold=.8, gap=1)
-    c.text('入内', 24, 24, 14, 'marker', angle=-3, bold=.8, gap=1)
+    for char, x, y, turn in (('禁', 17, 9.5, 4), ('止', 34, 9, -3), ('入', 19, 23.5, -4), ('内', 34, 24, 3)):
+        c.text(char, x, y, 12.5, 'toy', angle=turn, bold=.7)
 
 
 @tile(826)
@@ -478,12 +517,14 @@ def river_ride(c):
 
 @tile(931)
 def hey_kids(c):
-    c.erase((9, 5, 34, 24), lambda p: p[..., 2] > p[..., 0] * .72, soft=3)
-    c.text('小朋', 20.5, 9.5, 10, 'black', gap=1, fill=(45, 55, 110), noise=.2)
-    c.text('友！', 23, 19.5, 10, 'black', gap=1, fill=(45, 55, 110), noise=.2)
+    y, x = np.indices(c.solid.shape)
+    outside = np.hypot((x - 20.5) / 14.5, (y - 15.5) / 11) > 1
+    c.heal((7, 5, 35, 25), lambda p: p[..., 2] > p[..., 0] * .62, grow=2, skip=[lambda p: outside], power=.25)
+    c.text('小朋', 20.5, 10, 10, 'black', gap=1, fill=(45, 55, 110), noise=.2, sharp=1.8)
+    c.text('友！', 22, 20, 10, 'black', gap=1, fill=(45, 55, 110), noise=.2, sharp=1.8)
     c.sample((3, 43, 39, 78), 'dark', 32)
     c.erase((10, 43, 30, 52), 'dark', 22, soft=3)
-    c.erase((3, 51, 39, 78), 'dark', 22, soft=3)
+    c.erase((3, 51, 40, 78), 'dark', 22, soft=3)
     c.text('身高', 20, 48, 10.5, 'sans', gap=2, bold=.3)
     c.text('达到这里', 20, 59, 9, 'sans', gap=0, bold=.3)
     c.text('方可乘坐', 20, 69.5, 9, 'sans', gap=0, bold=.3)
@@ -495,13 +536,17 @@ def hey_kids(c):
 @tile(932)
 def sloth_poster(c):
     c.erase((3, 3, 85, 13), 'dark', 14, ink=('dark', 24), along='h', soft=2)
-    c.text('眼见为实！', 43.5, 8, 10.5, 'black', gap=4)
+    c.text('眼见为实！', 43.5, 7.5, 10, 'black', gap=4)
     c.erase((3, 16, 85, 22), 'dark', 12, along='h', soft=2, grow=0)
-    c.text('疯狂怪诞的傻大个', 43.5, 19, 8.5, 'sans', gap=1, sharp=1.8, fill=(35, 28, 45))
     red = lambda p: p[..., 0] > p[..., 2] * 1.4
     c.sample((6, 24, 82, 42), lambda p: red(p) & (p[..., 0] > 100))
+    # both red rules move one row away from the line between them
+    c.rgb[14], c.rgb[24] = c.rgb[15].copy(), c.rgb[23].copy()
+    c.rgb[15], c.rgb[23] = c.rgb[17].copy(), c.rgb[21].copy()
+    c.changed[14:16] = c.changed[23:25] = True
+    c.text('疯狂怪诞的傻大个', 43.5, 19.5, 8, 'sans', gap=1.5, sharp=1.9, fill=(35, 28, 45))
     c.erase((3, 25, 85, 43), lambda p: red(p) | (p.mean(-1) < 52), along='v', soft=2)
-    c.text('斯洛斯', 43.5, 33.5, 18, 'black', gap=7, wide=1.12, shadow=[(-1, 1), (-1, 2)], shade=(35, 25, 45))
+    c.text('斯洛斯', 43.5, 34, 17, 'black', gap=8, wide=1.12, shadow=[(-1, 1), (-1, 2)], shade=(35, 25, 45))
     c.erase((3, 44, 85, 54), lambda p: p.mean(-1) < 52, along='v', soft=2)
     c.text('快乐的变种人', 43.5, 49.5, 10.5, 'black', gap=2, fill=(32, 26, 48))
 
@@ -510,8 +555,8 @@ def sloth_poster(c):
 def danger(c):
     gold = lambda p: p[..., 0] > p[..., 2] * 1.45
     c.sample((5, 5, 55, 16), gold)
-    c.erase((5, 5, 55, 16), lambda p: gold(p) | (p.mean(-1) < 45))
-    c.text('危险', 29.5, 10.5, 12.5, 'black', gap=10, shadow=(-1, 1), shade=(35, 32, 30))
+    c.heal((5, 5, 55, 17), lambda p: gold(p) | (p.mean(-1) < 56), grow=1, power=.8)
+    c.text('危险', 29.5, 10.5, 11.5, 'black', gap=10, outline=(38, 38, 38), shadow=(-1, 1), shade=(35, 35, 35), depth=1, sharp=1.8)
 
 
 @tile(942)
@@ -519,8 +564,8 @@ def danger_bloody(c):
     gold = lambda p: (p[..., 0] > p[..., 2] * 1.45) & (p[..., 1] > 48)
     c.keep((36, 0, 59, 21), lambda p: (p[..., 0] > 60) & (p[..., 0] > p[..., 1] * 1.9))
     c.sample((5, 5, 48, 16), gold)
-    c.erase((5, 5, 55, 16), lambda p: gold(p) | (p.mean(-1) < 45))
-    c.text('危险', 27, 10.5, 12.5, 'black', gap=8, shadow=(-1, 1), shade=(35, 32, 30))
+    c.heal((5, 5, 55, 17), lambda p: gold(p) | (p.mean(-1) < 56), grow=1, power=.8)
+    c.text('危险', 27, 10.5, 11.5, 'black', gap=8, outline=(38, 38, 38), shadow=(-1, 1), shade=(35, 35, 35), depth=1, sharp=1.8)
     c.release()
 
 
@@ -532,8 +577,9 @@ def tickets(c):
 
 @tile(957)
 def members_only(c):
-    c.erase((5, 5, 72, 15), 'both', 14, ink=('light', 28), soft=4)
-    c.text('仅限会员', 38.5, 9.7, 10.5, 'sans', gap=5, bold=.3)
+    c.sample((5, 5, 72, 15), 'light', 28)
+    c.heal((5, 5, 72, 14), lambda p: (p[..., 0] > 112) | (p.max(-1) < 64), grow=0)
+    c.text('仅限会员', 38.5, 9, 10, 'sans', gap=6, bold=.2, sharp=1.8, shadow=(-1, 1), shade=(23, 11, 11), depth=1)
 
 
 @tile(958)
@@ -573,11 +619,11 @@ def funeral_home(c):
 @tile(981)
 def jojo_poster(c):
     c.erase((5, 4, 82, 11), 'dark', 14, ink=('dark', 22))
-    c.text('他谁也管不住！', 43.5, 7.6, 9, 'sans', gap=2, sharp=1.8, fill=(16, 28, 22))
+    c.small('他无法无天！', 43.5, 8, height=6, gap=5, fill=(16, 28, 22), noise=.1)
     gold = lambda p: p[..., 0] > p[..., 1] * 1.05
     c.sample((5, 13, 82, 41), lambda p: gold(p) & (p[..., 0] > 90))
     c.erase((5, 12, 82, 42), lambda p: gold(p) | (p.mean(-1) < 45), soft=4)
-    c.text('乔乔', 43.5, 26.5, 30, 'toy', gap=6, wide=1.1, bold=.7, shadow=[(-1, 1), (-2, 1)], shade=(22, 34, 28))
+    c.text('乔乔', 43.5, 27, 28, 'toy', gap=8, wide=1.1, bold=.7, shadow=[(-1, 1), (-2, 1)], shade=(22, 34, 28))
     c.erase((5, 43, 82, 64), lambda p: p.mean(-1) < 45, soft=4, skip=[lambda p: p[..., 0] > p[..., 1]])
     c.text('白痴', 43.5, 47.5, 11, 'black', gap=6, fill=(16, 28, 22))
     c.text('马戏团小子！', 43.5, 58.5, 11, 'black', gap=1, fill=(16, 28, 22))
@@ -586,8 +632,8 @@ def jojo_poster(c):
 @tile(1041)
 def horrors_strip(c):
     c.sample((3, 2, 78, 9), 'dark', 30)
-    c.paint((3, 3, 78, 8), (150, 82, 32), .5)
-    c.text('恐怖之屋', 40.5, 5.4, 8.6, 'black', gap=7, sharp=1.8)
+    c.paint((3, 3, 78, 8), (135, 85, 48), .5)
+    c.small('恐怖之屋', 40.5, 5.5, height=6, gap=8, noise=.3)
 
 
 @tile(1062)
@@ -600,12 +646,15 @@ def morgue(c):
 def sloth_blood(c):
     c.sample((0, 0, 55, 33), lambda p: p[..., 0] > 80)
     c.clear()
-    c.text('懒惰', 27, 11.5, 21, 'marker', gap=4, bold=1)
+    c.text('懒', 14, 13, 25, 'marker', bold=.15, sharp=1.8)
+    c.text('惰', 41, 13, 25, 'marker', bold=.15, sharp=1.8)
     y, x = np.indices(c.solid.shape)
-    for at, top, end in ((7, 18, 27), (15, 19, 24), (20, 18, 30), (36, 19, 26), (44, 17, 23), (49, 18, 31)):
-        drip = (x == at) & (y >= top) & (y < end)
-        c.scatter(drip, (140, 0, 0), (115, 5, 3))
-        c.solid |= drip
+    for at in (4, 11, 19, 25, 32, 39, 47, 51):
+        foot = np.nonzero(c.solid[:, at])[0]
+        if len(foot):
+            drip = (x == at) & (y > foot[-1]) & (y <= min(32, foot[-1] + 3 + at * 5 % 6))
+            c.scatter(drip, (127, 0, 0), (99, 0, 0))
+            c.solid |= drip
 
 
 @tile(1145)
@@ -623,9 +672,9 @@ def toys(c):
     c.sample((46, 3, 112, 16), lambda p: (p[..., 0] < p[..., 2] * 1.3) & (p[..., 0] > 80))
     c.erase((45, 3, 113, 35), lambda p: (p[..., 0] < p[..., 2] * 1.4) | (p[..., 1] < 45) | (p[..., 0] < 85)
             | (p[..., 0] > p[..., 2] * 3), soft=4)
-    c.text('给我买', 79, 10.5, 13, 'black', gap=6, outline=(70, 35, 28), noise=.3)
-    c.text('玩', 65, 26, 17.5, 'black', fill=[(175, 15, 10), (120, 5, 5)], outline=(42, 42, 48))
-    c.text('具', 93, 26, 17.5, 'black', fill=[(30, 105, 30), (15, 75, 15)], outline=(42, 42, 48))
+    c.text('给我买', 79, 9, 11, 'black', gap=7, outline=(70, 35, 28), noise=.3, sharp=1.8)
+    c.text('玩', 66, 26.5, 15, 'black', fill=[(175, 15, 10), (120, 5, 5)], outline=(42, 42, 48))
+    c.text('具', 92, 26.5, 15.5, 'sans', fill=[(30, 105, 30), (15, 75, 15)], outline=(42, 42, 48))
 
 
 @tile(1159)
@@ -671,8 +720,8 @@ def carnival(c):
 def cemetery(c):
     c.sample((14, 24, 142, 50), 'light', 18)
     c.erase((14, 24, 142, 42), 'light', 12, soft=3)
-    c.erase((29, 42, 127, 51), 'light', 12, soft=3)
-    c.text('晨边公墓', 78, 37.5, 23, 'serif', gap=8, bold=.4, shadow=[(-1, 1), (-2, 1)], shade=(24, 24, 24))
+    c.erase((29, 42, 122, 51), 'light', 12, soft=3)
+    c.text('晨边公墓', 78, 36, 17.5, 'serif', gap=10, bold=.4, shadow=[(-1, 1), (-2, 1)], shade=(24, 24, 24))
 
 
 @tile(2013)
@@ -717,7 +766,7 @@ def respawn(c):
 def mall(c):
     c.sample((6, 6, 220, 26), 'dark', 25)
     c.erase((6, 6, 220, 26), limit=11, soft=3)
-    c.text('绿坡购物中心', 113, 15.8, 19, 'serif', gap=14, outline=(105, 130, 110), bold=.4)
+    c.text('绿坡购物中心', 113, 15.8, 16.5, 'serif', gap=16, outline=(105, 130, 110), bold=.4)
 
 
 @tile(2174)
@@ -739,9 +788,12 @@ def corporate_plaza(c):
 
 @tile(2318)
 def chalkboard(c):
-    c.erase((5, 5, 59, 59), 'light', 13, ink=('light', 35), soft=4, skip=[(9, 26, 56, 30)])
-    c.text('今日特餐', 32, 15.5, 13.5, 'pen', gap=-1, angle=4, bold=.5, fill=(150, 165, 155), noise=.5, strength=.9)
-    c.text('杂鱼浓汤', 32, 43.5, 13.5, 'pen', gap=-1, angle=2, bold=.5, fill=(150, 165, 155), noise=.5, strength=.9)
+    y, x = np.indices(c.solid.shape)
+    rule = np.abs(y - (29.2 - (x - 9) * .07)) < 1.6
+    c.heal((5, 5, 59, 59), 'light', 9, grow=1, skip=[lambda p: rule & (x > 8) & (x < 56)])
+    chalk = dict(gap=-1, bold=.5, fill=(150, 165, 155), noise=.5, strength=.9)
+    c.text('今日特餐', 32, 15.5, 13.5, 'pen', angle=4, **chalk)
+    c.text('杂鱼浓汤', 32, 43.5, 13.5, 'pen', angle=2, **chalk)
 
 
 @tile(2340)
@@ -756,20 +808,19 @@ def halloween_supply(c):
 @tile(2341)
 def miguels_guns(c):
     red = lambda p: p[..., 0] > p[..., 2] * 1.35
-    c.sample((6, 5, 91, 18), red)
-    c.erase((5, 5, 91, 19), red, skip=[lambda p: (p[..., 1] > 88)])
-    c.text('米格尔', 47, 11.5, 14, 'black', gap=9, fill=[(150, 45, 15), (115, 35, 10)], shadow=(-1, 1), shade=(40, 14, 8))
-    c.erase((47, 19, 148, 32), red, ink=(red, 0))
-    c.text('枪支弹药店', 97, 25, 11.5, 'black', gap=5, fill=(120, 38, 12), noise=.2)
+    cut = dict(sunk=((39, 15, 0), (107, 107, 107)), sharp=1.8)
+    c.heal((5, 4, 92, 20), red, grow=1, skip=[lambda p: (p[..., 1] > 88)], power=1)
+    c.text('米格尔', 47, 11.5, 14, 'black', gap=9, fill=[(123, 39, 15), (99, 35, 15)], noise=.3, **cut)
+    c.heal((47, 19, 148, 33), red, grow=1)
+    c.text('枪支弹药店', 97, 25.5, 11.5, 'black', gap=5, fill=(115, 38, 14), noise=.2, **cut)
 
 
 @tile(2345)
 def one_eyed_monks(c):
     c.sample((0, 0, 48, 37), lambda p: p[..., 0] > 60)
     c.clear()
-    c.text('独眼', 15, 7, gap=2)
-    c.text('和尚', 28, 19, gap=2)
-    c.text('最牛', 31, 31, gap=2)
+    for word, x, y, turn in (('独眼', 14, 6.5, 3), ('和尚', 25, 18.5, -2), ('最牛', 33, 30.5, 2)):
+        c.text(word, x, y, 13, 'pen', gap=1, angle=turn, sharp=1.8, bold=.5)
 
 
 @tile(2356)
@@ -777,8 +828,8 @@ def bargain(c):
     gold = lambda p: p[..., 1] > 62
     c.sample((3, 3, 101, 17), gold)
     c.erase((3, 2, 101, 18), lambda p: gold(p) | (p[..., 0] < 100), soft=3)
-    for char, x, y, turn in (('跳', 18, 9.5, 8), ('楼', 35, 10.5, -6), ('大', 52, 9, 5), ('甩', 69, 10.5, -5), ('卖', 86, 9.5, 6)):
-        c.text(char, x, y, 13.5, 'black', angle=turn / 2, shadow=(-1, 1), shade=(60, 22, 8))
+    for char, x, y, turn in (('跳', 16, 11.3, 6), ('楼', 34, 7.7, -6), ('大', 52, 11.3, 6), ('甩', 70, 7.7, -6), ('卖', 88, 11.3, 6)):
+        c.text(char, x, y, 12, 'sans', angle=turn, sharp=2, bold=.3, shadow=[(-1, 1), (-1, 2)], shade=(8, 3, 2), depth=1)
 
 
 @tile(2357)
@@ -1032,8 +1083,8 @@ def opera_house(c):
     c.erase((32, 102, 96, 121), lambda p: warm(p), soft=3, grow=2)
     dark = (5, 20, 5)
     c.text('古老的', 63.5, 14.5, 14, 'carved', gap=0, bold=.6, fill=(250, 170, 40), noise=.2, outline=dark)
-    for word, y in (('歌', 39), ('剧', 62), ('院', 85)):
-        c.text(word, 63, y, 24, 'carved', bold=.8, fill=[(255, 90, 30), (225, 30, 10)], noise=.2, outline=dark)
+    for word, y, wide in (('歌', 39, 1), ('剧', 62, 1.12), ('院', 85, 1)):
+        c.text(word, 63, y, 23, 'carved', wide=wide, bold=.8, fill=[(255, 90, 30), (225, 30, 10)], noise=.2, outline=dark)
     c.text('欢迎光临', 63.5, 112, 17, 'carved', gap=-1, bold=.6, fill=[(255, 200, 60), (235, 140, 10)], noise=.2, outline=dark)
 
 
@@ -1103,8 +1154,17 @@ def signpost(word, x, y, box, slope, size, gap, middle):
 
 
 tile(4061, CRYPTIC)(signpost('沼泽溪', 137, 26.5, (50, 10, 226, 44), .075, 28, 18, 14))
-tile(4062, CRYPTIC)(signpost('山间隘口', 130, 37, (40, 8, 222, 64), .215, 27, 14, 14))
 tile(4063, CRYPTIC)(signpost('危险', 133, 110, (50, 80, 214, 142), -.21, 38, 26, 19))
+
+
+@tile(4062, CRYPTIC)
+def mountain_pass(c):
+    y, x = np.indices(c.solid.shape)
+    board = np.abs((y - 37) - (x - 130) * .215) < 14.5
+    red = lambda p: (p[..., 0] > 45) & (p[..., 0] > p[..., 1] * 1.75) & board
+    c.sample((40, 8, 222, 64), red)
+    c.heal((40, 10, 222, 64), lambda p: red(p) | ((p.mean(-1) < 40) & (x < 212)), grow=1, skip=[lambda p: ~board])
+    c.text('山间隘口', 128, 36.5, 27, 'marker', angle=-12.1, gap=14, bold=.45, noise=.5, shadow=(1, 1), shade=(30, 8, 5), depth=.7)
 
 
 @tile(4064, CRYPTIC)
@@ -1135,19 +1195,28 @@ def phantasm(c):
 
 @tile(4066, CRYPTIC)
 def holy_order(c):
+    """Raised metal letters: light falls on the upper left edges, a soft shadow lies to the lower right."""
     c.quilt((34, 11, 224, 51), [(11, 11, 35, 50), (223, 11, 246, 50)])
-    c.text('喀尔巴阡圣教团', 129, 32.5, 27, 'serif', gap=2, fill=(8, 12, 12), noise=0)
-    c.text('喀尔巴阡圣教团', 127, 30.5, 27, 'serif', gap=2, fill=(195, 200, 195), noise=.3)
-    c.text('喀尔巴阡圣教团', 128, 31.5, 27, 'serif', gap=2, fill=[(120, 130, 125), (95, 105, 100)], noise=.6)
+    cover = np.zeros(c.solid.shape)
+    for word, y in (('喀尔巴阡', 21), ('圣教团', 41.5)):
+        cover = np.maximum(cover, c.stamp(*c.shape(word, 20.5, 'serif', gap=7), 128, y))
+    cover = np.clip((cover - .5) * 1.4 + .5, 0, 1)
+    for step in (1, 2, 3):
+        c.blend(blur(np.roll(cover, (step, step), (0, 1))[..., None], .5, .5)[..., 0], np.array((8, 14, 12.)), .8)
+    height = blur(cover[..., None], .7, .7)[..., 0]
+    down, right = np.gradient(height)
+    glint = np.clip((down + right) * 420, -70, 125)[..., None]
+    grain = c.rng.normal(0, 7, cover.shape + (1,))
+    c.blend(cover, np.clip(np.array((128, 138, 131)) + glint + grain, 0, 255))
 
 
 @tile(2200)
 def status_bar(c):
     """ARMOR, HEALTH and AMMO on the full status bar."""
-    for word, box, cy in (('护甲', (43, 21, 67, 29), 25.5), ('生命', (82, 47, 109, 54), 50.5),
-                          ('弹药', (213, 47, 237, 54), 50.5)):
+    for word, box, cy, height in (('护甲', (43, 21, 67, 29), 25.5, 7), ('生命', (82, 47, 109, 54), 50.5, 6),
+                                  ('弹药', (213, 47, 237, 54), 50.5, 6)):
         c.erase(box, lambda p: p.mean(-1) < 60, soft=1.5, grow=0)
-        c.small(word, (box[0] + box[2]) / 2, cy, fill=(0, 0, 0), noise=0, gap=3)
+        c.small(word, (box[0] + box[2]) / 2 - (word == '护甲'), cy, height=height, fill=(0, 0, 0), noise=0, gap=3)
 
 
 @tile(2201)
@@ -1155,10 +1224,10 @@ def status_words(c):
     """HEALTH and AMMO below the status bar numbers."""
     for word, x0, x1 in (('生命', 4, 31), ('弹药', 39, 64)):
         c.erase((x0, 17, x1, 24), lambda p: p.mean(-1) < 45, soft=1.5, grow=0)
-        c.small(word, (x0 + x1) / 2, 20.5, fill=(0, 0, 0), noise=0, gap=3)
+        c.small(word, (x0 + x1) / 2, 21, height=6, fill=(0, 0, 0), noise=0, gap=3)
 
 
 @tile(1167)
 def newspaper(c):
-    c.erase((7, 0, 29, 9), 'dark', 12, ink=('dark', 22), soft=2)
-    c.small('时报', 18, 4.5, gap=3)
+    c.heal((7, 1, 29, 9), 'dark', 8, grow=1, power=.6)
+    c.small('时报', 18, 5, height=6, gap=3, fill=(67, 67, 75), noise=.3)
