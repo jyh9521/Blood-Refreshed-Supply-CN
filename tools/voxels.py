@@ -104,7 +104,7 @@ def barrel(c):
 
 def barrel_lid(c):
     c.erase((8, 8, 23, 23), red_paint, grow=0, along='v', soft=1)
-    c.small('炸药', 15.5, 15.5, height=6, gap=0, turn=3, fill=(143, 38, 10), noise=.1)
+    c.small('炸', 15.5, 15.5, height=10, fill=(171, 43, 11), noise=.1)
 
 
 def drum(c):
@@ -135,8 +135,13 @@ def bullets(c):
     c.small('子弹', 18.5, 23.5, gap=3, fill=(24, 24, 24))
 
 
-flares = recipes.low_label((7, 6, 32, 12), '信号弹', 19.5, 9, 'dark', 9, (15, 24, 21), gap=1)
-shells = recipes.low_label((5, 20, 33, 26), '散弹', 18.5, 23, 'light', 7, (139, 95, 63), gap=3)
+flares = recipes.flare_box(5, (15, 15, 15))
+
+
+def shells(c):
+    recipes.plate(c, (4, 19, 34, 28), [(51, 23, 11), (59, 27, 20), (47, 20, 16)], 3)
+    c.small('散弹', 18.5, 23, height=7, gap=3, fill=(171, 115, 71), noise=.1)
+
 
 # tile: [(side, recipe or None for the tile's own, (left, top) of the face inside the tile)]
 FACES = {

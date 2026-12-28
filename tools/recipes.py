@@ -238,7 +238,7 @@ def wreath_banner(c):
 
 @tile(631)
 def prison_suit(c):
-    c.heal((4, 2, 32, 13), 'dark', 9, grain=(10, 14, 25, 24), skip=[lambda p: np.indices(p.shape[:2])[0] < 3])
+    c.heal((5, 4, 32, 11), lambda p: p[..., 0] < 128, grow=1, follow='v', power=.5)
     c.small('金布尔', 18, 8, height=8, gap=0, fill=(51, 19, 0), noise=0)
 
 
@@ -410,18 +410,49 @@ def tnt_box(c):
     c.text('炸药', 20, 13.5, 11, 'sans', gap=3, fill=[(145, 45, 15), (123, 39, 15)], noise=.3, outline=(23, 14, 10), sharp=1.8)
 
 
-def low_label(box, word, x, y, kind, limit, fill, gap=2, height=6, **form):
+def plate(c, box, colours, spread=6):
+    """Lay a clean label ground in box, mottled like the original one."""
+    area = c.region(box)
+    c.scatter(area, *colours)
+    c.rgb[area] += c.rng.normal(0, spread, (area.sum(), 1))
+
+
+def move_rows(c, x0, x1, rows):
+    """Draw row b where row a was, for {a: b}. This gives a label a little more height."""
+    before = c.rgb.copy()
+    for a, b in rows.items():
+        c.rgb[a, x0:x1] = before[b, x0:x1]
+        c.changed[a, x0:x1] = c.solid[a, x0:x1]
+
+
+@tile(812)
+def shells(c):
+    move_rows(c, 3, 33, {15: 16, 25: 24})
+    plate(c, (4, 16, 32, 25), [(51, 23, 11), (59, 27, 7), (43, 19, 12)], 3)
+    c.small('散弹', 18, 20, height=7, gap=2, fill=(171, 115, 71), noise=.1)
+def ammo_box(word):
     def draw(c):
-        c.heal(box, kind, limit, grow=0, follow='h', power=.6)
-        c.small(word, x, y, height=height, fill=fill, gap=gap, noise=.15, **form)
+        move_rows(c, 1, 32, {16: 17})
+        plate(c, (2, 17, 31, 26), [(67, 67, 67), (75, 75, 75), (71, 71, 75)], 3)
+        c.small(word, 16.5, 21, height=7, gap=3, fill=(11, 11, 11), noise=0)
     return draw
 
 
-tile(812)(low_label((5, 18, 32, 24), '散弹', 18, 21, 'light', 5, (123, 75, 43), gap=3, shadow=(-1, 1), shade=(51, 23, 11)))
-tile(814)(low_label((3, 19, 31, 25), '子弹', 16.5, 22, 'dark', 5, (15, 15, 17), gap=3))
-tile(815)(low_label((3, 19, 31, 25), '弹药', 16.5, 22, 'dark', 5, (15, 15, 17), gap=3))
+tile(814)(ammo_box('子弹'))
+tile(815)(ammo_box('弹药'))
+def flare_box(top, dark):
+    """The label grows by two rows upwards and one downwards; top is its first row."""
+    def draw(c):
+        ground = c.region((7, top, 32, top + 7)) & (c.rgb.max(-1) > np.percentile(c.rgb[top:top + 7, 7:32].max(-1), 45))
+        colours = np.unique(c.rgb[ground], axis=0) * .85
+        move_rows(c, 5, 34, {top - 3: top - 1, top + 8: top + 7})
+        plate(c, (6, top - 2, 33, top + 8), colours, 0)
+        c.small('信号', 19.5, top + 3, height=8, gap=3, fill=dark, noise=0)
+    return draw
+
+
 for number in (816, 818, 819):
-    tile(number)(low_label((7, 10, 32, 16), '信号弹', 19.5, 13, 'dark', 9, (51, 19, 0), gap=1))
+    tile(number)(flare_box(9, (27, 11, 0)))
 
 
 @tile(823)
@@ -449,8 +480,10 @@ tile(826)(paint_over([('闲人', 21, 8.5, 5), ('免进', 30, 23, 4)], transparen
 
 @tile(836)
 def decoy(c):
-    c.paint((1, 31, 22, 37), (223, 187, 103), 0)
-    c.small('诱饵', 11.5, 34, height=6, gap=1, fill=(75, 31, 11), noise=0)
+    """The name plate reaches four rows higher, over the empty black part, to hold two readable characters."""
+    c.paint((0, 25, 23, 38), (159, 123, 75), 0)
+    c.paint((1, 26, 22, 37), (223, 187, 103), 0)
+    c.small('诱饵', 11.5, 31.5, height=9, gap=1, fill=(75, 31, 11), noise=0)
 
 
 @tile(844)
@@ -1210,21 +1243,27 @@ def holy_order(c):
     c.blend(cover, np.clip(np.array((128, 138, 131)) + glint + grain, 0, 255))
 
 
+def number_label(c, word, x0, x1, top, middle, edges):
+    """The number window gives up its last row, which the digits do not reach."""
+    c.erase((x0, top + 2, x1, top + 7), lambda p: p.mean(-1) < 62, soft=1.5, grow=0)
+    move_rows(c, *edges, {top - 1: top, top: top + 1, top + 7: top + 2})
+    c.small(word, middle, top + 4, height=7, fill=(0, 0, 0), noise=0, gap=3)
+
+
 @tile(2200)
 def status_bar(c):
     """ARMOR, HEALTH and AMMO on the full status bar."""
-    for word, box, cy, height in (('护甲', (43, 21, 67, 29), 25.5, 7), ('生命', (82, 47, 109, 54), 50.5, 6),
-                                  ('弹药', (213, 47, 237, 54), 50.5, 6)):
-        c.erase(box, lambda p: p.mean(-1) < 60, soft=1.5, grow=0)
-        c.small(word, (box[0] + box[2]) / 2 - (word == '护甲'), cy, height=height, fill=(0, 0, 0), noise=0, gap=3)
+    c.erase((43, 22, 67, 29), lambda p: p.mean(-1) < 60, soft=1.5, grow=0)
+    c.small('护甲', 54, 25, height=7, fill=(0, 0, 0), noise=0, gap=3)
+    number_label(c, '生命', 84, 106, 46, 95, (80, 109))
+    number_label(c, '弹药', 214, 236, 46, 225, (211, 241))
 
 
 @tile(2201)
 def status_words(c):
     """HEALTH and AMMO below the status bar numbers."""
-    for word, x0, x1 in (('生命', 4, 31), ('弹药', 39, 64)):
-        c.erase((x0, 17, x1, 24), lambda p: p.mean(-1) < 45, soft=1.5, grow=0)
-        c.small(word, (x0 + x1) / 2, 21, height=6, fill=(0, 0, 0), noise=0, gap=3)
+    number_label(c, '生命', 6, 28, 16, 17, (2, 32))
+    number_label(c, '弹药', 40, 62, 16, 51, (36, 66))
 
 
 @tile(1167)
