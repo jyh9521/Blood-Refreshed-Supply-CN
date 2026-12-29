@@ -1,0 +1,49 @@
+《血祭：鲜血焕新》简体中文汉化 {version}（测试版）
+
+适用于 PC 版 Blood: Refreshed Supply，在 Steam 版 3.1.3813（buildid 24378648）上制作和测试。
+
+
+安装
+
+1. 退出游戏。
+2. 打开游戏目录：在 Steam 库里右键点游戏，选“管理”，再选“浏览本地文件”。
+   目录里能看到 BloodRefreshedSupply.exe。
+3. 把压缩包里的 mods、movie、addons 三个文件夹复制进去，提示有同名文件时选“替换”。
+4. 启动游戏，语言保持 English。补丁替换的是英文文本，选其他语言看不到中文。
+
+更新到新版时，照同样的步骤再覆盖一次。
+
+
+字幕变回英文怎么办
+
+游戏只读散装的字幕文件，补丁因此会替换 movie 和 addons 里的英文 .srt。
+Steam 更新游戏或校验文件后，过场字幕可能变回英文，重新覆盖一次就好。
+
+
+卸载
+
+1. 退出游戏。
+2. 删除这四个文件：
+   mods\BloodCN.kpf
+   addons\Cryptic Passage\BloodCN.kpf
+   addons\Death Wish\BloodCN.kpf
+   addons\MARROW\BloodCN.kpf
+3. 在 Steam 库里右键点游戏，选“属性”，再选“已安装文件”，点“验证游戏文件的完整性”。
+   Steam 会把英文字幕下载回来。
+   不用 Steam 版的话，安装前请自己备份 movie 和 addons 里的 .srt 文件。
+
+
+已知问题
+
+- 墙上有些英文是用单个字母拼出来的，例如嘉年华的 ROTTEN CANDY 和 FORTUNES，没有翻译。
+- 附加战役列表里的名称、部分制作人员职务写在程序里，保留英文。
+- 还没有从头到尾通关，多人游戏没有测试。
+
+反馈问题时请附截图、所在关卡和游戏版本：
+https://github.com/jyh9521/Blood-Refreshed-Supply-CN/issues
+
+
+许可
+
+译文使用 CC BY-SA 4.0，中文字体使用 SIL Open Font License 1.1，见“字体许可.txt”。
+游戏及其素材的权利归原权利人所有。这是玩家自制的补丁，与游戏的开发商和发行商无关。

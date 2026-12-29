@@ -1,26 +1,18 @@
 # 《血祭：鲜血焕新》简体中文汉化
 
-这是 PC 版《血祭：鲜血焕新》（*Blood: Refreshed Supply*）的简体中文补丁工程，包括主战役和三部附加战役《隐秘通道》《死亡之愿》《骨髓》。仓库里只有工具、译文和文档，补丁要用自己的正版游戏在本地生成。
+这是 PC 版《血祭：鲜血焕新》（*Blood: Refreshed Supply*）的简体中文补丁工程，包括主战役和三部附加战役《隐秘通道》《死亡之愿》《骨髓》。仓库里是工具、译文和文档，做好的补丁在 Releases 里，也可以用自己的正版游戏在本地生成。
 
 **当前状态：测试版。** 菜单、字幕、招牌和三部附加战役的开头已在 Steam 版里看过，还没有从头到尾通关，多人游戏也没有测试。结果见 [测试](docs/TESTING.md)。
 
 ## 安装
 
-先按下文“从源码构建”生成补丁，再执行：
+1. 退出游戏，从 [Releases](https://github.com/jyh9521/Blood-Refreshed-Supply-CN/releases) 下载 `Blood_CN_0.9.zip`。
+2. 把里面的 `mods`、`movie`、`addons` 三个文件夹复制到游戏目录（和 `BloodRefreshedSupply.exe` 同级），同名文件选“替换”。
+3. 启动游戏，语言保持 English。补丁替换的是英文文本，选其他语言会显示该语言的原文。
 
-```powershell
-python tools/install.py --game "<游戏目录>"
-```
+游戏只从散装文件读字幕，所以 `movie` 和 `addons` 里的英文 `.srt` 会被替换。Steam 更新或校验文件后字幕可能变回英文，重新覆盖一次即可。
 
-启动游戏时语言保持 English。补丁替换的是英文文本，选其他语言会显示该语言的原文。
-
-脚本做两件事：把 `BloodCN.kpf` 放进 `mods` 和各附加战役的文件夹；把 `movie` 和 `addons` 里的英文字幕换成中文，原文件在旁边留一份 `.srt.original`。游戏只从散装文件读字幕，所以这部分只能替换。Steam 更新或校验文件后字幕可能变回英文，再运行一次脚本即可。卸载并恢复原字幕：
-
-```powershell
-python tools/install.py --game "<游戏目录>" --remove
-```
-
-安装和卸载前要先退出游戏。
+卸载时先退出游戏，删除 `mods` 和三个附加战役文件夹里的 `BloodCN.kpf`，再用 Steam 的“验证游戏文件的完整性”取回英文字幕。详细步骤见压缩包里的 `安装说明.txt`。
 
 ## 覆盖范围
 
@@ -67,7 +59,19 @@ python -m pip install -r requirements.txt
 python tools/build.py --game "<游戏目录>" --fonts "<字体目录>"
 ```
 
-约半分钟生成，脚本只读取游戏目录，结果写在 `dist/`。运行单元测试：
+约半分钟生成，脚本只读取游戏目录，结果写在 `dist/`。用脚本安装时，原字幕会在旁边留一份 `.srt.original`，加 `--remove` 可以卸载并恢复：
+
+```powershell
+python tools/install.py --game "<游戏目录>"
+```
+
+生成发布用的压缩包：
+
+```powershell
+python tools/package.py 0.9
+```
+
+运行单元测试：
 
 ```powershell
 python -m unittest discover -s tests
@@ -81,4 +85,4 @@ python -m unittest discover -s tests
 
 - 代码使用 [MIT 许可](LICENSE)，译文使用 [CC BY-SA 4.0](LICENSE-translations.md)。
 - 补丁里的中文字形来自上表的字体，均使用 SIL Open Font License 1.1。
-- 游戏及其素材的权利归原权利人所有。生成的补丁包含原版字体里的拉丁字形和原版图片的画面，公开分发前需要确认权利人的许可。
+- 游戏及其素材的权利归原权利人所有。补丁里含有原版字体的拉丁字形和原版图片的画面，这部分的权利同样归原权利人。这是玩家自制的补丁，与游戏的开发商和发行商无关。
