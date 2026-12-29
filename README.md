@@ -2,11 +2,11 @@
 
 这是 PC 版《血祭：鲜血焕新》（*Blood: Refreshed Supply*）的简体中文补丁工程，包括主战役和三部附加战役《隐秘通道》《死亡之愿》《骨髓》。仓库里是工具、译文和文档，做好的补丁在 Releases 里，也可以用自己的正版游戏在本地生成。
 
-**当前版本：1.0。** 已在 Steam 版里实际通关，菜单、字幕、招牌和三部附加战役的开头也逐项看过。多人游戏没有测试。结果见 [测试](docs/TESTING.md)。
+**当前版本：1.0.1。** 已在 Steam 版里实际通关，菜单、字幕、招牌和三部附加战役的开头也逐项看过。多人游戏没有测试。结果见 [测试](docs/TESTING.md)。
 
 ## 安装
 
-1. 退出游戏，从 [Releases](https://github.com/jyh9521/Blood-Refreshed-Supply-CN/releases) 下载 `Blood_CN_1.0.zip`。
+1. 退出游戏，从 [Releases](https://github.com/jyh9521/Blood-Refreshed-Supply-CN/releases) 下载 `Blood_CN_1.0.1.zip`。
 2. 把里面的 `mods`、`movie`、`addons` 三个文件夹复制到游戏目录（和 `BloodRefreshedSupply.exe` 同级），同名文件选“替换”。
 3. 启动游戏，语言保持 English。补丁替换的是英文文本，选其他语言会显示该语言的原文。
 
@@ -23,7 +23,7 @@
 | 中文字体 | 四种点阵字体和五种矢量字体都补上了汉字 |
 | 场景里的招牌、海报、墓碑、路牌，标题画面，帮助图，状态栏 | 已按原图风格重绘 133 张 |
 | 带字的立体模型，如到站牌、花圈、弹药箱、墓碑 | 已改 19 个 |
-| 主菜单标志 | 已重绘为《血祭：鲜血焕新》 |
+| 启动画面标志 | 已重绘为《血祭：鲜血焕新》 |
 | 公司标志、看不清的小字 | 保留原样 |
 
 《骨髓》的两段片头没有台词，因此没有字幕；画面里的英文字标做在视频中，没有改。Steam 的成就列表由 Steam 提供，不受补丁影响。
@@ -69,7 +69,7 @@ python tools/install.py --game "<游戏目录>"
 生成发布用的压缩包：
 
 ```powershell
-python tools/package.py 1.0
+python tools/package.py 1.0.1
 ```
 
 运行单元测试：
