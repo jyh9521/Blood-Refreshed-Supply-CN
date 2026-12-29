@@ -1,4 +1,4 @@
-《血祭：鲜血焕新》简体中文汉化 {version}（测试版）
+《血祭：鲜血焕新》简体中文汉化 {version}
 
 适用于 PC 版 Blood: Refreshed Supply，在 Steam 版 3.1.3813（buildid 24378648）上制作和测试。
 
@@ -37,7 +37,7 @@ Steam 更新游戏或校验文件后，过场字幕可能变回英文，重新�
 
 - 墙上有些英文是用单个字母拼出来的，例如嘉年华的 ROTTEN CANDY 和 FORTUNES，没有翻译。
 - 附加战役列表里的名称、部分制作人员职务写在程序里，保留英文。
-- 还没有从头到尾通关，多人游戏没有测试。
+- 多人游戏没有测试。
 
 反馈问题时请附截图、所在关卡和游戏版本：
 https://github.com/jyh9521/Blood-Refreshed-Supply-CN/issues
